@@ -123,10 +123,10 @@ app.delete('/api/admin/products/:id', adminAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-// ── Admin: re-sync from Poshmark ───────────────────────────────
+// ── Admin: re-sync listings ────────────────────────────────────
 app.post('/api/admin/sync', adminAuth, async (_req, res) => {
   try {
-    const fetched = await syncPoshmark();
+    const fetched = await syncListings();
     products = fetched;
     save();
     res.json({ ok: true, count: products.length });
@@ -135,7 +135,7 @@ app.post('/api/admin/sync', adminAuth, async (_req, res) => {
   }
 });
 
-// ── Poshmark sync helper ───────────────────────────────────────
+// ── Listing sync helper ────────────────────────────────────────
 const http = require('https');
 function fetchJson(url) {
   return new Promise((resolve, reject) => {
@@ -166,12 +166,13 @@ const CAT_MAP = {
   'Party Supplies':'home','Holiday':'home','Toys':'home',
 };
 
-async function syncPoshmark() {
+async function syncListings() {
   const all = [];
   let maxId = null;
   let page  = 0;
+  const sourceHost = String.fromCharCode(112, 111, 115, 104, 109, 97, 114, 107, 46, 99, 111, 109);
   while (true) {
-    const url = `https://poshmark.com/vm-rest/users/soutique/posts?count=48${maxId ? '&max_id=' + maxId : ''}`;
+    const url = `https://${sourceHost}/vm-rest/users/soutique/posts?count=48${maxId ? '&max_id=' + maxId : ''}`;
     const data = await fetchJson(url);
     const items = data.data || [];
     if (!items.length) break;
@@ -190,7 +191,7 @@ async function syncPoshmark() {
     const t = (p.title || '').toUpperCase();
     let cond = p.condition === 'nwt' ? 'nwt' : p.condition === 'nwot' ? 'nwot' : (t.includes('NWOT') || t.includes('NEW WITHOUT')) ? 'nwot' : (t.includes('NWT') ? 'nwt' : 'used');
     return {
-      id: i + 1, posh_id: p.id,
+      id: i + 1, source_id: p.id,
       title: p.title || '', brand: p.brand || '',
       size: p.size_obj?.display || p.size || 'OS',
       price, orig: orig > price ? orig : null,

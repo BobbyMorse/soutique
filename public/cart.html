@@ -36,7 +36,7 @@
 
 <div class="topbar">
   <strong>30% OFF</strong> when you buy 2+ items &nbsp;·&nbsp;
-  <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a>
+  Non-smoking home &nbsp;·&nbsp; Offers welcome
 </div>
 
 <header class="site-header">
@@ -66,7 +66,7 @@
 </div>
 
 <footer class="site-footer">
-  <p>S O U T I Q U E &nbsp;·&nbsp; <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a></p>
+  <p>S O U T I Q U E &nbsp;·&nbsp; Non-smoking home &nbsp;·&nbsp; Offers welcome</p>
 </footer>
 
 <script src="js/api.js"></script>
@@ -117,13 +117,10 @@ function render() {
       ${bundle ? `<div class="sum-row" style="color:var(--green)"><span>30% bundle discount</span><span>−$${subtotal - discounted}</span></div>` : ''}
       <div class="sum-row total"><span>Estimated Total</span><span>$${bundle ? discounted : subtotal}</span></div>
       ${bundle
-        ? `<p class="sum-discount">Bundle discount applies on Poshmark when you offer $${discounted} or add all items to a bundle.</p>`
+        ? `<p class="sum-discount">Bundle discount applied to the estimated total.</p>`
         : `<p class="sum-discount" style="color:var(--mid)">Add ${2 - items.length} more item to unlock 30% bundle discount!</p>`}
-      <a href="https://poshmark.com/closet/soutique" target="_blank" class="btn btn-gold btn-full" style="margin-bottom:.65rem">
-        Complete Purchase on Poshmark ↗
-      </a>
       <a href="shop.html" class="btn btn-outline btn-full">Continue Shopping</a>
-      <p style="font-size:.72rem;color:var(--mid);text-align:center;margin-top:.9rem">Purchases are completed on Poshmark. Bundle discount applied during checkout there.</p>
+      <p style="font-size:.72rem;color:var(--mid);text-align:center;margin-top:.9rem">Estimated total shown before checkout.</p>
     </div>`;
 }
 

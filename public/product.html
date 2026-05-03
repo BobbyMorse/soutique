@@ -24,8 +24,8 @@
 .pd-table td:first-child{color:var(--mid);width:40%}
 .pd-table td:last-child{font-weight:500}
 .pd-actions{display:flex;flex-direction:column;gap:.7rem}
-.pd-posh{font-size:.78rem;color:var(--mid);text-align:center}
-.pd-posh a{color:var(--gold)}
+.pd-note{font-size:.78rem;color:var(--mid);text-align:center}
+.pd-note a{color:var(--gold)}
 .related{max-width:1100px;margin:3rem auto 2rem;padding:0 1.5rem}
 .related h2{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1rem}
 .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem}
@@ -38,7 +38,7 @@
 
 <div class="topbar">
   <strong>30% OFF</strong> when you buy 2+ items &nbsp;·&nbsp;
-  <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a>
+  Non-smoking home &nbsp;·&nbsp; Offers welcome
 </div>
 
 <header class="site-header">
@@ -75,7 +75,7 @@
 </div>
 
 <footer class="site-footer">
-  <p>S O U T I Q U E &nbsp;·&nbsp; <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a></p>
+  <p>S O U T I Q U E &nbsp;·&nbsp; Non-smoking home &nbsp;·&nbsp; Offers welcome</p>
 </footer>
 
 <script src="js/api.js"></script>
@@ -140,9 +140,7 @@ async function load() {
         </button>
         ${addBtn}
       </div>
-      <p class="pd-posh">All purchases are completed on Poshmark.<br>
-        <a href="https://poshmark.com/closet/soutique" target="_blank">Browse the full closet ↗</a>
-      </p>
+      <p class="pd-note">Add this item to your cart to review your order.</p>
     </div>`;
 
   // Related items

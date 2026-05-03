@@ -1,4 +1,4 @@
-// Convert soutique_listings.json (raw Poshmark API) → data/products.json
+// Convert soutique_listings.json (raw marketplace API) → data/products.json
 const fs = require('fs');
 const path = require('path');
 
@@ -78,7 +78,7 @@ const products = raw.map((p, i) => {
 
   return {
     id:     i + 1,
-    posh_id: p.id,
+    source_id: p.id,
     title:  p.title || '',
     brand:  p.brand || '',
     size:   sizeDisplay,

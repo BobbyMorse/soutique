@@ -104,7 +104,7 @@ body { background: #f4f4f4; }
   </div>
 
   <div class="sync-bar">
-    <p><strong>Poshmark Sync</strong> — pull the latest listings from your closet and update all products</p>
+    <p><strong>Listing Sync</strong> — pull the latest listings and update all products</p>
     <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="doSync()" id="sync-btn">↻ Sync Now</button>
   </div>
 
@@ -422,7 +422,7 @@ async function deleteItem(id) {
 // ── Sync ─────────────────────────────────────────────────────
 async function doSync() {
   const btn = document.getElementById('sync-btn');
-  if (!confirm('This will re-fetch all listings from Poshmark and overwrite local product data. Continue?')) return;
+  if (!confirm('This will re-fetch all listings and overwrite local product data. Continue?')) return;
   btn.textContent = '↻ Syncing… (this may take 30–60s)';
   btn.disabled = true;
   try {

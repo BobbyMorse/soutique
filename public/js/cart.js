@@ -103,7 +103,7 @@ function renderCartDrawer() {
     if (note) {
       if (items.length >= 2) {
         const d = Math.round(total * .7);
-        note.textContent = `30% bundle discount may apply — approx. $${d} on Poshmark`;
+        note.textContent = `30% bundle discount may apply — approx. $${d}`;
       } else {
         note.textContent = 'Add 1 more item to unlock 30% bundle discount!';
       }
@@ -170,7 +170,6 @@ function injectCartDrawer() {
         <div class="drawer-total"><span>Subtotal</span><span id="cart-total-val">$0</span></div>
         <div class="drawer-note" id="cart-note"></div>
         <a href="cart.html" class="btn btn-gold btn-full" style="margin-bottom:.5rem">Review Cart</a>
-        <a href="https://poshmark.com/closet/soutique" target="_blank" class="btn btn-outline btn-full">Complete on Poshmark ↗</a>
       </div>
     </div>
     <div class="toast" id="toast"></div>`);

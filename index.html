@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S O U T I Q U E</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f9f6f2;--white:#fff;--dark:#1a1a1a;--mid:#6b6b6b;--light:#ddd8d2;
+  --gold:#b8965a;--gold2:#a07840;--green:#4a9e6f;--red:#d94f4f;
+  --navy:#1e2d4a;--blush:#f2e8df;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--navy);color:#b8c8e0;font-size:.75rem;text-align:center;padding:.4rem 1rem;letter-spacing:.08em}
+.topbar a{color:var(--gold);text-decoration:none}
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:200;background:var(--white);border-bottom:1px solid var(--light);box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.header-inner{max-width:1400px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
+.logo{font-family:'Playfair Display',serif;font-size:1.35rem;letter-spacing:.25em;color:var(--dark);text-decoration:none;flex-shrink:0}
+.logo em{color:var(--gold);font-style:normal}
+.header-search{flex:1;max-width:380px;position:relative}
+.header-search input{width:100%;padding:.5rem 1rem .5rem 2.4rem;border:1.5px solid var(--light);border-radius:24px;font-family:'Inter',sans-serif;font-size:.85rem;background:var(--bg);outline:none;transition:border-color .2s}
+.header-search input:focus{border-color:var(--gold);background:var(--white)}
+.header-search svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);opacity:.45}
+.header-right{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.icon-btn{background:none;border:none;cursor:pointer;padding:.45rem;border-radius:8px;display:flex;align-items:center;gap:.35rem;font-family:'Inter',sans-serif;font-size:.82rem;color:var(--dark);transition:background .15s;position:relative}
+.icon-btn:hover{background:var(--bg)}
+.badge{position:absolute;top:-2px;right:-2px;background:var(--gold);color:#fff;font-size:.65rem;font-weight:700;border-radius:50%;width:18px;height:18px;display:none;align-items:center;justify-content:center}
+.badge.on{display:flex}
+
+/* ── NAV TABS ── */
+.nav-tabs{background:var(--white);border-bottom:1px solid var(--light);position:sticky;top:64px;z-index:190}
+.nav-inner{max-width:1400px;margin:0 auto;padding:0 1.5rem;display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.tab{padding:.75rem 1.25rem;font-size:.85rem;font-weight:500;color:var(--mid);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;letter-spacing:.04em}
+.tab:hover{color:var(--dark)}
+.tab.active{color:var(--dark);border-bottom-color:var(--gold)}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#2d3f60 100%);color:#fff;text-align:center;padding:3.5rem 1.5rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);letter-spacing:.3em;margin-bottom:.6rem}
+.hero p{color:#a8bbce;font-size:.88rem;letter-spacing:.06em;max-width:480px;margin:0 auto}
+.hero-badges{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
+.hero-badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#e8f0f8;padding:.35rem 1rem;border-radius:20px;font-size:.78rem;letter-spacing:.04em}
+.hero-badge.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+
+/* ── LAYOUT ── */
+.page{max-width:1400px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:220px 1fr;gap:1.5rem}
+@media(max-width:860px){.page{grid-template-columns:1fr}.sidebar{display:none}.sidebar.open{display:block;position:fixed;inset:0;z-index:180;overflow-y:auto;background:var(--white);padding:1.5rem}}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--white);border-radius:12px;padding:1.25rem;align-self:start;position:sticky;top:112px;max-height:calc(100vh - 128px);overflow-y:auto}
+.sidebar h3{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mid);font-weight:600;margin-bottom:.75rem;margin-top:1.25rem}
+.sidebar h3:first-child{margin-top:0}
+.filter-btn{display:block;width:100%;text-align:left;padding:.38rem .6rem;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.84rem;color:var(--mid);border-radius:6px;transition:background .15s,color .15s}
+.filter-btn:hover{background:var(--bg);color:var(--dark)}
+.filter-btn.active{background:var(--blush);color:var(--dark);font-weight:500}
+.price-inputs{display:flex;gap:.5rem;align-items:center;margin-top:.5rem}
+.price-inputs input{width:100%;padding:.4rem .6rem;border:1px solid var(--light);border-radius:6px;font-size:.82rem;font-family:'Inter',sans-serif;outline:none}
+.price-inputs input:focus{border-color:var(--gold)}
+.avail-toggle{display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.84rem;color:var(--mid);padding:.2rem 0}
+.avail-toggle input{accent-color:var(--gold)}
+.sidebar-close{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--mid);margin-bottom:.75rem}
+@media(max-width:860px){.sidebar-close{display:block}}
+
+/* ── MAIN ── */
+.main-col{}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.results-text{font-size:.82rem;color:var(--mid)}
+.sort-select{padding:.42rem .75rem;border:1px solid var(--light);border-radius:6px;font-size:.82rem;font-family:'Inter',sans-serif;background:var(--white);outline:none;cursor:pointer}
+.sort-select:focus{border-color:var(--gold)}
+.filter-toggle{display:none;background:var(--dark);color:#fff;border:none;padding:.42rem .9rem;border-radius:6px;font-size:.82rem;cursor:pointer;font-family:'Inter',sans-serif}
+@media(max-width:860px){.filter-toggle{display:block}}
+
+/* ── GRID ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.25rem}
+.no-results{grid-column:1/-1;text-align:center;padding:4rem 1rem;color:var(--mid)}
+.no-results h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark);margin-bottom:.4rem}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07);transition:transform .2s,box-shadow .2s;position:relative}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.card.sold{opacity:.65}
+.card-img{position:relative;padding-top:125%;background:#f0ece6;overflow:hidden}
+.card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.card:hover .card-img img{transform:scale(1.05)}
+.card-img .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:.78rem}
+.cbadge{position:absolute;top:9px;left:9px;padding:.2rem .55rem;border-radius:4px;font-size:.67rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cbadge.sold{background:var(--red);color:#fff}
+.cbadge.nwt{background:var(--green);color:#fff}
+.cbadge.nfs{background:#999;color:#fff}
+.fav-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.88);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:background .15s;opacity:0;transition:opacity .2s}
+.card:hover .fav-btn{opacity:1}
+.fav-btn.on{opacity:1;color:var(--red)}
+.card-body{padding:.875rem .875rem 1rem}
+.card-brand{font-size:.67rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:600;margin-bottom:.18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-title{font-size:.86rem;font-weight:500;line-height:1.35;margin-bottom:.5rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{display:flex;align-items:center;justify-content:space-between}
+.card-price{font-size:.96rem;font-weight:700}
+.card-orig{font-size:.76rem;color:var(--mid);text-decoration:line-through;margin-left:.3rem}
+.card-size{font-size:.72rem;color:var(--mid);background:var(--bg);padding:.18rem .45rem;border-radius:4px}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px;max-width:840px;width:100%;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative}
+@media(max-width:600px){.modal{grid-template-columns:1fr}}
+.modal-img-wrap{position:relative;min-height:320px}
+.modal-img-wrap img{width:100%;height:100%;object-fit:cover;border-radius:16px 0 0 16px;display:block}
+@media(max-width:600px){.modal-img-wrap img{border-radius:16px 16px 0 0;max-height:280px;object-fit:cover}}
+.modal-img-wrap .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:.85rem;background:#f0ece6;border-radius:16px 0 0 16px}
+.mclose{position:absolute;top:.75rem;right:.75rem;background:rgba(255,255,255,.92);border:none;border-radius:50%;width:32px;height:32px;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.modal-info{padding:1.75rem;display:flex;flex-direction:column;gap:.9rem}
+.m-brand{font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:var(--gold);font-weight:600}
+.m-title{font-family:'Playfair Display',serif;font-size:1.25rem;line-height:1.3}
+.m-price-row{display:flex;align-items:baseline;gap:.6rem}
+.m-price{font-size:1.5rem;font-weight:700}
+.m-orig{font-size:.95rem;color:var(--mid);text-decoration:line-through}
+.m-save{font-size:.8rem;color:var(--green);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{padding:.25rem .7rem;border-radius:20px;font-size:.77rem;background:var(--bg);color:var(--mid)}
+.chip.avail{background:#e8f5ee;color:var(--green)}
+.chip.sold-c{background:#fdeaea;color:var(--red)}
+.chip.nfs-c{background:#f0f0f0;color:#888}
+.m-desc{font-size:.83rem;color:var(--mid);line-height:1.55}
+.add-btn{background:var(--dark);color:#fff;border:none;padding:.875rem;border-radius:8px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:background .2s;letter-spacing:.04em;margin-top:auto}
+.add-btn:hover:not(:disabled){background:#333}
+.add-btn:disabled{background:var(--light);color:var(--mid);cursor:not-allowed}
+.shop-note{display:block;text-align:center;color:var(--mid);font-size:.78rem;margin-top:.25rem}
+
+/* ── CART DRAWER ── */
+.cart-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:400}
+.cart-backdrop.open{display:block}
+.cart-drawer{position:fixed;right:0;top:0;bottom:0;width:min(400px,100vw);background:var(--white);z-index:401;transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-4px 0 20px rgba(0,0,0,.12)}
+.cart-drawer.open{transform:translateX(0)}
+.cart-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--light);display:flex;align-items:center;justify-content:space-between}
+.cart-head h2{font-family:'Playfair Display',serif;font-size:1.1rem}
+.cart-body{flex:1;overflow-y:auto;padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.875rem}
+.cart-empty{text-align:center;padding:3rem 1rem;color:var(--mid);font-size:.88rem}
+.ci{display:flex;gap:.875rem;align-items:flex-start}
+.ci img{width:66px;height:80px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.ci-ph{width:66px;height:80px;background:#f0ece6;border-radius:6px;flex-shrink:0}
+.ci-info{flex:1}
+.ci-title{font-size:.83rem;font-weight:500;line-height:1.3;margin-bottom:.18rem}
+.ci-meta{font-size:.73rem;color:var(--mid)}
+.ci-price{font-size:.88rem;font-weight:700;margin-top:.2rem}
+.ci-remove{background:none;border:none;color:var(--mid);cursor:pointer;padding:.15rem;font-size:.9rem}
+.cart-foot{padding:1.25rem 1.5rem;border-top:1px solid var(--light)}
+.cart-subtotal{display:flex;justify-content:space-between;font-weight:700;font-size:.95rem;margin-bottom:.3rem}
+.cart-note{font-size:.76rem;color:var(--green);margin-bottom:1rem}
+.checkout-btn{width:100%;background:var(--gold);color:#fff;border:none;padding:.95rem;border-radius:8px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:background .2s}
+.checkout-btn:hover{background:var(--gold2)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.75rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--dark);color:#fff;padding:.65rem 1.25rem;border-radius:8px;font-size:.84rem;z-index:600;transition:transform .3s;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── FOOTER ── */
+footer{text-align:center;padding:3rem 1.5rem;color:var(--mid);font-size:.78rem;border-top:1px solid var(--light);margin-top:2rem}
+footer a{color:var(--gold);text-decoration:none}
+footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="topbar">Non-smoking home &nbsp;·&nbsp; <strong style="color:var(--gold)">30% OFF</strong> when you buy 2+ items &nbsp;·&nbsp; Offers welcome</div>
+
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo" onclick="resetAll();return false">S <em>O</em> U T I Q U E</a>
+    <div class="header-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Search items or brands…" oninput="render()">
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="toggleWishlist()" id="fav-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Saved
+        <span class="badge" id="fav-badge">0</span>
+      </button>
+      <button class="icon-btn" onclick="openCart()" id="cart-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Cart
+        <span class="badge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-inner">
+    <div class="tab active" data-dept="all"      onclick="setDept(this)">All Items</div>
+    <div class="tab"        data-dept="women"    onclick="setDept(this)">Women</div>
+    <div class="tab"        data-dept="men"      onclick="setDept(this)">Men</div>
+    <div class="tab"        data-dept="shoes"    onclick="setDept(this)">Shoes</div>
+    <div class="tab"        data-dept="bags"     onclick="setDept(this)">Bags &amp; Accessories</div>
+    <div class="tab"        data-dept="other"    onclick="setDept(this)">Home &amp; Other</div>
+    <div class="tab"        data-dept="sale"     onclick="setDept(this)">🏷 Best Deals</div>
+  </div>
+</div>
+
+<div class="hero" id="hero">
+  <h1>S O U T I Q U E</h1>
+  <p>Curated family closet · 1,004 listings · Offers welcome</p>
+  <div class="hero-badges">
+    <span class="hero-badge gold">30% OFF 2+ items</span>
+    <span class="hero-badge">Non-smoking home</span>
+    <span class="hero-badge">Offers welcome</span>
+    <span class="hero-badge">Free shipping available</span>
+  </div>
+</div>
+
+<div class="page">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-close" onclick="closeSidebar()">✕ Close</button>
+
+    <h3>Category</h3>
+    <button class="filter-btn active" data-cat=""         onclick="setCat(this)">All</button>
+    <button class="filter-btn"        data-cat="dress"    onclick="setCat(this)">Dresses</button>
+    <button class="filter-btn"        data-cat="top"      onclick="setCat(this)">Tops &amp; Sweaters</button>
+    <button class="filter-btn"        data-cat="jacket"   onclick="setCat(this)">Jackets &amp; Coats</button>
+    <button class="filter-btn"        data-cat="bottoms"  onclick="setCat(this)">Bottoms</button>
+    <button class="filter-btn"        data-cat="shoes"    onclick="setCat(this)">Shoes</button>
+    <button class="filter-btn"        data-cat="bags"     onclick="setCat(this)">Bags</button>
+    <button class="filter-btn"        data-cat="acc"      onclick="setCat(this)">Accessories</button>
+
+    <h3>Size</h3>
+    <div id="size-filters"></div>
+
+    <h3>Price</h3>
+    <button class="filter-btn active" data-price=""       onclick="setPrice(this)">Any</button>
+    <button class="filter-btn"        data-price="0-15"   onclick="setPrice(this)">Under $15</button>
+    <button class="filter-btn"        data-price="15-50"  onclick="setPrice(this)">$15 – $50</button>
+    <button class="filter-btn"        data-price="50-100" onclick="setPrice(this)">$50 – $100</button>
+    <button class="filter-btn"        data-price="100+"   onclick="setPrice(this)">$100+</button>
+
+    <h3>Availability</h3>
+    <label class="avail-toggle"><input type="checkbox" id="avail-only" onchange="render()"> Available only</label>
+    <label class="avail-toggle"><input type="checkbox" id="nwt-only"   onchange="render()"> NWT / NWOT</label>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-col">
+    <div class="toolbar">
+      <span class="results-text" id="results-text"></span>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="filter-toggle" onclick="openSidebar()">☰ Filter</button>
+        <select class="sort-select" id="sort-sel" onchange="render()">
+          <option value="default">Sort: Default</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="savings">Best Savings</option>
+          <option value="alpha">A – Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<footer>
+  <p>S O U T I Q U E</p>
+  <p style="margin-top:.4rem">Non-smoking home · Offers welcome · Bundle for 30% off</p>
+</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="onOvClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-img-wrap">
+      <img id="m-img" src="" alt="" onerror="imgErr(this)">
+    </div>
+    <div class="modal-info">
+      <div>
+        <div class="m-brand" id="m-brand"></div>
+        <h2 class="m-title" id="m-title"></h2>
+      </div>
+      <div class="m-price-row">
+        <span class="m-price" id="m-price"></span>
+        <span class="m-orig"  id="m-orig"></span>
+        <span class="m-save"  id="m-save"></span>
+      </div>
+      <div class="chips" id="m-chips"></div>
+      <button class="add-btn" id="m-add" onclick="addFromModal()">Add to Cart</button>
+      <span class="shop-note">Add this item to your cart to review your order.</span>
+    </div>
+    <button class="mclose" onclick="closeModal()">✕</button>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-backdrop" id="cart-backdrop" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-head">
+    <h2>Cart</h2>
+    <button class="icon-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cart-body"><div class="cart-empty">Your cart is empty</div></div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="cart-subtotal"><span>Subtotal</span><span id="cart-total">$0</span></div>
+    <div class="cart-note" id="cart-note"></div>
+    <button class="checkout-btn" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  PRODUCT DATA
+// ─────────────────────────────────────────────
+const P = [
+  // ── WOMEN'S DRESSES ──
+  {id:1,  t:"Tyler Boe Dress",                         br:"Tyler Boe",          sz:"S",       p:50,  o:150,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/10/15/5f88a2ca67bd9133ed14ef50/s_5f88a2f79c33786155c492ea.jpg"},
+  {id:2,  t:"BCBGMAXAZRIA Dress",                      br:"BCBGMaxAzria",        sz:"XS",      p:15,  o:129,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2023/05/12/645e4ea85d686b72e230c54f/s_645e4ec181078adab9f3be1f.jpg"},
+  {id:3,  t:"T by Alexander Wang Square Neck Red Dress",br:"Alexander Wang",     sz:"XS",      p:85,  o:395,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/04/15/6078ab267ec30cdc833d646c/s_6078aba7c693bd1639b2344c.jpg"},
+  {id:4,  t:"Baja East Shirt Dress",                   br:"Baja East",          sz:"XXS",     p:30,  o:150,  dept:"women", cat:"dress",   st:"available", c:"nwot",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2022/07/01/62bf38de67bd913c91700fbb/s_62bf38fbc3c2d04fda34f113.jpg"},
+  {id:5,  t:"H&M Wrap Dress",                          br:"H&M",                sz:"XS",      p:20,  o:60,   dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/01/27/65b567388634cb43800bc393/s_65b5673cdbb0e7f5dd0fb3ac.jpg"},
+  {id:6,  t:"Adrianna Papell Lace Dress",              br:"Adrianna Papell",    sz:"0",       p:40,  o:200,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/02/20/60313a3567bd91a3bda7ce17/s_60313a417ec30c857717cb4d.jpg"},
+  {id:7,  t:"Shoshanna Dress",                         br:"Shoshanna",          sz:"XS",      p:85,  o:125,  dept:"women", cat:"dress",   st:"available", c:"nwot",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/04/15/6078ac9c6e2846ad099d7b39/s_66e091232839bc6bee787f4c.jpg"},
+  {id:8,  t:"Moon River Tiered Dress",                 br:"Moon River",         sz:"XS",      p:20,  o:120,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/09/13/66e4ba37ed3f4ae11f023149/s_66e4ba5a82dcebe49feabdfa.jpg"},
+  {id:9,  t:"Sequin Dress",                            br:"Trixxi",             sz:"0",       p:25,  o:80,   dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/02/20/60313c6288cce37c9e8f1a5c/s_60313c77275e554cde639cc5.jpg"},
+  {id:10, t:"Sachin+Babi Strapless Gown with Black Flowers",br:"Sachin + Babi", sz:"2",       p:90,  o:895,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/04/14/6077530fae766fb28eb28bd1/s_607753203cda8819698afd74.jpg"},
+  {id:11, t:"INTERMIX Adrina Dress",                   br:"INTERMIX",           sz:"0",       p:50,  o:295,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/08/17/66c0b57b142ad40d57c38b43/s_66c0b5a2d90d21c9a0b9029c.jpg"},
+  {id:12, t:"Rebecca Taylor Silk Floral Maxi Dress",   br:"Rebecca Taylor",     sz:"2",       p:50,  o:225,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/08/17/66c0ba8ebfd9a6b421bf37a0/s_66c0bb7d15ad541d44cc8a9c.jpg"},
+  {id:13, t:"SABO Skirt Top/Dress",                    br:"SABO Skirt",         sz:"XS",      p:20,  o:100,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/01/27/65b568c82fbf1aad5c718ff1/s_65b568d004166dd6fd7d53d9.jpg"},
+  {id:14, t:"Banana Republic Floral Dress",            br:"Banana Republic",    sz:"0",       p:50,  o:90,   dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2019/08/24/5d61a9349d3b78971816c35a/s_5d61a96b16105d5e15a84218.jpg"},
+  {id:15, t:"Angelys Balek Maverick Dress",            br:"Angelys Balek",      sz:"4",       p:125, o:1295, dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/03/12/5e6a6e8108d2c20321ad15f9/s_5e6a6fd5180efd6de3bc8823.jpg"},
+  {id:16, t:"Blue Life Eloise Dress — Persimmon Floral",br:"Blue Life",         sz:"S",       p:25,  o:80,   dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2023/06/26/6499ffa0dff94dcda251bda2/s_6499ffb87dfcc289414839dc.jpg"},
+  {id:17, t:"ASOS Embroidered Dress",                  br:"ASOS",               sz:"0",       p:55,  o:135,  dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/05/22/5ec7e84909d7609ae57d5b1c/s_5ec7e869ff83042033d11240.jpg"},
+  {id:18, t:"Blue Life Red Paloma Dress",              br:"Blue Life",          sz:"S",       p:30,  o:66,   dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2023/01/18/63c85f8a24237ae44c9f3ba8/s_63c85f92ff0484c66d739f78.jpg"},
+  {id:19, t:"NBD White Lace Dress",                    br:"NBD",                sz:"S",       p:80,  o:228,  dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/03/12/5e6a6fe8138e18fb2f0ff9c6/s_5e6a7129138e18ff7310002d.jpg"},
+  {id:20, t:"BCX Sweater Dress",                       br:"BCX",                sz:"XXS",     p:10,  o:60,   dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/05/29/60b2858d6f6c91283b7074bb/s_60b2859eae766f6c4cadfb3d.jpg"},
+  {id:21, t:"1.STATE Short Sleeve Mesh Dress",         br:"1.STATE",            sz:"S",       p:50,  o:119,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2018/05/25/5b08744a3b1608ff9819d69d/s_5b0874539a94553d6af9cf6e.jpg"},
+  {id:22, t:"ASOS Lace Wave Dress",                    br:"ASOS",               sz:"0",       p:50,  o:103,  dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/05/22/5ec7e9cecb692c77a06a5e17/s_5ec7e9f52a1eff6a016ab3fc.jpg"},
+  {id:23, t:"Parker Black Dress",                      br:"Parker Black",       sz:"XXS",     p:90,  o:460,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/08/30/66d281211546009ce772fcbb/s_66d281331546008aa972fd4c.jpg"},
+  {id:24, t:"INC Black Dress with Bell Sleeves",       br:"INC",                sz:"PP",      p:20,  o:120,  dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/05/29/60b2875b800f64a75a628611/s_60b287d17f80d2403c27d3b6.jpg"},
+  {id:25, t:"American Apparel Bodycon Dress",          br:"American Apparel",   sz:"S",       p:6,   o:50,   dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2018/02/23/5a90ac309d20f09dfcc6e489/s_60773fd26e2846d45f4bbe87.jpg"},
+  {id:26, t:"Silence + Noise Dress",                   br:"Silence + Noise",    sz:"XS",      p:10,  o:50,   dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/01/01/5e0d0d16abe1cebdf16a8663/s_5e0d0d21abe1ce332c6a86c6.jpg"},
+  {id:27, t:"CeCe by Cynthia Steffe Lace Dress",       br:"Cynthia Steffe",     sz:"0",       p:40,  o:135,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2017/09/23/59c70497620ff7153b00b5a6/s_5b0decb19cc7efb0e5580681.jpg"},
+  {id:28, t:"Review Australia Purple Dress",           br:"Review Australia",   sz:"4 AU",    p:65,  o:299,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c71b8136d59457e8002de8/s_59c71c19f739bcf4cf0031fd.jpg"},
+  {id:29, t:"Romeo & Juliet Couture Dress",            br:"Romeo & Juliet Couture",sz:"S",    p:30,  o:225,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c72282713fde7653006dbb/s_5a304ef5f0137d0291000ef4.jpg"},
+  {id:30, t:"Angelina Faccenda Pink Dress",            br:"Angelina Faccenda",  sz:"2",       p:25,  o:164,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c7296ad14d7b39be0083b6/s_59c729857f0a05f06c007767.jpg"},
+  {id:31, t:"INTERMIX Ruffled Wrap Sundress",          br:"INTERMIX",           sz:"2",       p:150, o:278,  dept:"women", cat:"dress",   st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/06/06/68435091f6035a3c196d8a9f/s_68435095f59cc42283b6eeef.jpg"},
+  {id:32, t:"Aéryne Dress",                            br:"Aéryne",             sz:"XS",      p:100, o:190,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/09/09/613a86a37ec30cb16ed0a49a/s_613a86c9ac97028114bdde0f.jpg"},
+  {id:33, t:"Milly Dress",                             br:"Milly",              sz:"0",       p:80,  o:395,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2018/06/25/5b314bbcde6f62d378f549e9/s_5b314bca95199625f58df389.jpg"},
+  {id:34, t:"Nicole Miller Dress",                     br:"Nicole Miller",      sz:"2",       p:80,  o:475,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2018/09/20/5ba432b4409c15a5e5a5fc0f/s_5ba432c312cd4a7c1e397bc5.jpg"},
+  {id:35, t:"Jovani Embellished Gown",                 br:"Jovani",             sz:"0",       p:100, o:750,  dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c716d79c6fcf910e002642/s_59c71701620ff714fb002858.jpg"},
+  {id:36, t:"MISA Los Angeles Maxi Dress",             br:"MISA Los Angeles",   sz:"XS",      p:50,  o:100,  dept:"women", cat:"dress",   st:"sold",      c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68ddc0f0955383158719acc1/s_68ddc0fe001542facffceb91.jpg"},
+  {id:37, t:"NBD Dress",                               br:"NBD",                sz:"XXS",     p:12,  o:100,  dept:"women", cat:"dress",   st:"sold",      c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/01/13/65a2fe3bbd0629c1fdc9743d/s_65a2fe4124237aae92f3fd03.jpg"},
+  {id:38, t:"J. Crew Dress",                           br:"J. Crew",            sz:"00P",     p:20,  o:60,   dept:"women", cat:"dress",   st:"nfs",       c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/06/10/68482fb8006e438cc5ad1652/s_68482fbcd8024c9227eac5bc.jpg"},
+  {id:39, t:"Kate Spade Saturday Dress",               br:"Kate Spade",         sz:"0",       p:30,  o:100,  dept:"women", cat:"dress",   st:"nfs",       c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/06/06/68434f4ef59cc4adc9b6e2fa/s_68434f53fe4c68b6e8eae281.jpg"},
+  {id:40, t:"Urban Outfitters Dress",                  br:"Urban Outfitters",   sz:"XS",      p:20,  o:80,   dept:"women", cat:"dress",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2018/03/02/5a99d04084b5ce38205b9c14/s_5a99d0a6fcdc3116c0be38df.jpg"},
+
+  // ── WOMEN'S TOPS ──
+  {id:41, t:"Marques' Almeida Black Gingham Tank Top", br:"Marques' Almeida",  sz:"S",       p:45,  o:145,  dept:"women", cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/04/15/6078531bc32ee6af5c62d876/s_60785338284e99ec19d2d72a.jpg"},
+  {id:42, t:"Kobi Halperin Navy Frayed Sleeve Top",    br:"Kobi Halperin",     sz:"M",       p:80,  o:178,  dept:"women", cat:"top",     st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/01/28/697a22a821bd42da2057d24a/s_697a22aefe4c68c350921ced.jpg"},
+  {id:43, t:"Rachel Zoe Shimmering Navy Sweater",      br:"Rachel Zoe",        sz:"XS",      p:25,  o:50,   dept:"women", cat:"top",     st:"available", c:"nwot",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/01/28/697a21c8c71ba19a9faae6e7/s_697a21f1b94491740aa10c52.jpg"},
+  {id:44, t:"NIC+ZOE Textured Orange & White Top",     br:"NIC+ZOE",           sz:"PS",      p:40,  o:100,  dept:"women", cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/01/28/697a20e424d2e74a596ef731/s_697a20f1310f1c7d453d024a.jpg"},
+  {id:45, t:"Calypso St. Barth Top",                   br:"Calypso St. Barth", sz:"XS",      p:10,  o:40,   dept:"women", cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/11/13/6915fc957ac629fea4895091/s_6915fca7006e43deb9d85d01.jpg"},
+  {id:46, t:"Lili Sidonio Top",                        br:"Lili Sidonio",      sz:"XS",      p:10,  o:40,   dept:"women", cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/01/11/6782bfdfb1ef58db00176d9c/s_6782bff4d3309fbfd5919fe8.jpg"},
+  {id:47, t:"French Connection Tank Top",              br:"French Connection", sz:"S",       p:6,   o:48,   dept:"women", cat:"top",     st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c738a7620ff77ca100d39b/s_59c738cf6d64bcc65900c162.jpg"},
+  {id:48, t:"Marissa Webb Linen Top",                  br:"Marissa Webb",      sz:"XS",      p:85,  o:325,  dept:"women", cat:"top",     st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/03/20/67dca22382dceb8eff56e23b/s_67dca56e19852428604cf0d5.jpg"},
+  {id:49, t:"American Eagle Crop Top",                 br:"American Eagle",    sz:"S",       p:5,   o:25,   dept:"women", cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/06/10/684872b6d8024ca99becdb1b/s_684872b9c71ba10a854b4035.jpg"},
+  {id:50, t:"Boston Calling Sweatshirt 2022",          br:"",                  sz:"S",       p:25,  o:80,   dept:"women", cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68ddc15a2c9e44a27ce7606b/s_68ddc1643509d1803a10612a.jpg"},
+
+  // ── WOMEN'S JACKETS & COATS ──
+  {id:51, t:"Burberry Quilted Jacket",                 br:"Burberry",          sz:"XS",      p:70,  o:500,  dept:"women", cat:"jacket",  st:"sold",      c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/04/25/69ed57842fa05458446217a1/s_69ed5795b944919091e4a14c.jpg"},
+  {id:52, t:"Plush Teddy Puffer Jacket in Tan",        br:"Tribal",            sz:"S",       p:20,  o:60,   dept:"women", cat:"jacket",  st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/04/25/69ed56a89f19e2e01e358ec2/s_69ed56be7ac62926760c09c1.jpg"},
+  {id:53, t:"J. Crew Double Cloth Navy Dress Coat",    br:"J. Crew",           sz:"0P",      p:40,  o:120,  dept:"women", cat:"jacket",  st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/04/25/69ed5620ff353a3e22a3cc9f/s_69ed56320015428fcb3c61f8.jpg"},
+  {id:54, t:"Tribal Quilted Jacket in Olive Green",    br:"Tribal",            sz:"XS",      p:25,  o:80,   dept:"women", cat:"jacket",  st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/04/25/69ed5589bedd344edf757cc6/s_69ed55a34a072bcca76c0f07.jpg"},
+  {id:55, t:"& Other Stories Blazer",                  br:"& Other Stories",   sz:"0",       p:50,  o:219,  dept:"women", cat:"jacket",  st:"available", c:"used",  img:""},
+  {id:56, t:"Laundry by Shelli Segal Coat",            br:"Laundry by Shelli Segal",sz:"XS", p:20,  o:100,  dept:"women", cat:"jacket",  st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68dd2c1b05deb32757009a36/s_68dd2c233509d19e0636c1d1.jpg"},
+  {id:57, t:"Theory Wool Coat — Black",                br:"Theory",            sz:"TP",      p:285, o:795,  dept:"women", cat:"jacket",  st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c70185bcd4a740dc009e8f/s_59c701afd14d7bb0b400a004.jpg"},
+  {id:58, t:"Elie Tahari Marlena Coat",                br:"Elie Tahari",       sz:"XS",      p:225, o:798,  dept:"women", cat:"jacket",  st:"available", c:"nwt",   img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c73a5b99086a9e4400b049/s_59c73a75f0137d7ad900b4e8.jpg"},
+  {id:59, t:"Banana Republic Wool Coat — Purple",      br:"Banana Republic",   sz:"XS",      p:10,  o:120,  dept:"women", cat:"jacket",  st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/24/59c86e4d713fde883205770d/s_59c86e6356b2d6b4c3056fed.jpg"},
+  {id:60, t:"Black Leather Jacket",                    br:"Worthington",       sz:"MP",      p:80,  o:350,  dept:"women", cat:"jacket",  st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/11/28/61a3cbaec32ee6f77dfe8dc0/s_61a3cbb7bcdb2fcfa078bb02.jpg"},
+
+  // ── WOMEN'S BOTTOMS ──
+  {id:61, t:"Ronny Kobo Sweatpants",                   br:"Ronny Kobo",        sz:"XS",      p:10,  o:80,   dept:"women", cat:"bottoms", st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/10/15/670e55f1d3309f4cd0c021ee/s_670e55f1d3309f4cd0c021ef.jpg"},
+  {id:62, t:"Derek Lam Jeans",                         br:"10 Crosby Derek Lam",sz:"24",     p:100, o:225,  dept:"women", cat:"bottoms", st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/01/11/6782bdb4c479b85c2b5715b0/s_6782e69ece7065ffa479e6c3.jpg"},
+
+  // ── WOMEN'S SHOES ──
+  {id:63, t:"Black Suede Studio Tan Boots",            br:"Black Suede Studio", sz:"37.5",   p:75,  o:498,  dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2022/10/06/633ee6158d7a3cb227048e6b/s_633ee63217fb4beda8a12b1b.jpg"},
+  {id:64, t:"J. Crew Light Gray Suede Pointed Flats",  br:"J. Crew",           sz:"6",       p:15,  o:100,  dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68dda1ba3509d1337a0f61e3/s_68dda1cbed788d253aaea7a0.jpg"},
+  {id:65, t:"Avellini Flats",                          br:"Avellini",          sz:"6",       p:15,  o:50,   dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68dda17024d2e75a1724b3b1/s_68dda17cff353aa7b4154548.jpg"},
+  {id:66, t:"L.L. Bean Slip-On Sneakers",              br:"L.L. Bean",         sz:"6",       p:20,  o:50,   dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68dd97c8ed788d2e2aae526a/s_68dd97e27ac629c7536cb69f.jpg"},
+  {id:67, t:"Vince Camuto Ankle Strap Heels",          br:"Vince Camuto",      sz:"6",       p:15,  o:100,  dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68dd975ebedd34ad1c51337d/s_68dd97738500122ea23899ea.jpg"},
+  {id:68, t:"Two-Tone Nine West Sandals",              br:"Nine West",         sz:"6",       p:15,  o:50,   dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68dd97039b2158b2aa81d008/s_68dd97111986c2b0a2f0030e.jpg"},
+  {id:69, t:"Nike Sneakers",                           br:"Nike",              sz:"6",       p:15,  o:80,   dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/10/01/68dd2cc69f19e287da993e83/s_68dd2cd1b7f0ac68620981bb.jpg"},
+  {id:70, t:"Michael Kors Leather Ankle Boots — Brown",br:"Michael Kors",      sz:"5.5",     p:125, o:225,  dept:"women", cat:"shoes",   st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/09/23/59c712a3f739bc91aa00ea54/s_59c712c578b31cf03b000121.jpg"},
+  {id:71, t:"Salvatore Ferragamo Suede Slides",        br:"Salvatore Ferragamo",sz:"6",      p:180, o:495,  dept:"shoes", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/08/04/66aff8321df636deaa2b6644/s_66aff849f33f719cc90d7fd3.jpg"},
+  {id:72, t:"Stuart Weitzman Block Heel Sandals",      br:"Stuart Weitzman",   sz:"6",       p:150, o:495,  dept:"shoes", cat:"shoes",   st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/08/04/66aff6586ccbb6a164b4b450/s_66aff707f88471b8149108b8.jpg"},
+
+  // ── BAGS ──
+  {id:73, t:"Saint Laurent Classic Sac De Jour Baby",  br:"Saint Laurent",     sz:"OS",      p:900, o:2790, dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/05/13/6823fd3fa9a448a356fe23e1/s_6823fd3fa9a448a356fe23e2.jpg"},
+  {id:74, t:"LANVIN Metal Frame Plum Clutch",          br:"Lanvin",            sz:"OS",      p:200, o:1385, dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/06/19/6854ae58ff03204ab8d3bf53/s_6854ae58ff03204ab8d3bf59.jpg"},
+  {id:75, t:"Burberry Wallet",                         br:"Burberry",          sz:"OS",      p:85,  o:295,  dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2024/08/30/66d2794c2839bc7943407a3e/s_66d27974198524dbff540009.jpg"},
+  {id:76, t:"Theory Leather Bag",                      br:"Theory",            sz:"OS",      p:75,  o:300,  dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2022/02/06/620058e12f3d19f5258d966b/s_620058ec920786b8d9c7a03b.jpg"},
+  {id:77, t:"Coach Wristlet",                          br:"Coach",             sz:"OS",      p:15,  o:80,   dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/10/19/59e94c6bf739bc26d9004f05/s_59e94c8798182910a1004b51.jpg"},
+  {id:78, t:"Dooney & Bourke Wristlet",                br:"Dooney & Bourke",   sz:"OS",      p:15,  o:80,   dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/10/19/59e94da34225be757b005e8b/s_59e94dba4127d0077000551f.jpg"},
+  {id:79, t:"Vintage Handbag",                         br:"Traditional Trends",sz:"OS",      p:15,  o:0,    dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://dtpmhvbsmffsz.cloudfront.net/posts/2017/10/22/59ecd035b4188e13f9089beb/s_59ecd04ec6c79562e0089aa0.jpg"},
+  {id:80, t:"Personalized 'Amy' Gray & White Tote Bag",br:"",                  sz:"OS",      p:10,  o:30,   dept:"bags",  cat:"bags",    st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/05/02/69f69fedd7555de59e6fabf5/s_69f69ffd24b20bfcf4a1aafa.jpg"},
+
+  // ── ACCESSORIES ──
+  {id:81, t:"Brown Leather Card Holder",               br:"",                  sz:"OS",      p:15,  o:50,   dept:"bags",  cat:"acc",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/02/26/69a0a9c2a0dc2bff40525135/s_69a0a9c7ed788dbf22381758.jpg"},
+  {id:82, t:"Brides & Hairpins Catherine Comb",        br:"Brides & Hairpins", sz:"OS",      p:80,  o:115,  dept:"bags",  cat:"acc",     st:"available", c:"nwt",   img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/11/28/5fc30bcaac9702d1f8b35e97/s_5fc30c023a0db96a4fde887d.jpg"},
+  {id:83, t:"Top Knot Pearl Headband",                 br:"",                  sz:"OS",      p:5,   o:20,   dept:"bags",  cat:"acc",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2020/10/07/5f7e15ede107bb55f30d7276/s_5f7e15fb463d4f770e335c0d.jpg"},
+  {id:84, t:"iPhone 14 Pro Phone Case",                br:"",                  sz:"OS",      p:8,   o:25,   dept:"other", cat:"acc",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/02/26/69a0aa3a3509d1f483953341/s_69a0aa419f034c6fb6fa5ff1.jpg"},
+
+  // ── MEN'S ──
+  {id:85, t:"Taylor Stitch Jack LS Shirt — Baked Clay Plaid",br:"Taylor Stitch",sz:"M",     p:60,  o:128,  dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2026/02/26/69a0ad6c5919e0d02b97531f/s_69a0ad90dbd8f0c787249fdb.jpg"},
+  {id:86, t:"Banana Republic Heathered Blue Polo",     br:"Banana Republic",   sz:"L",       p:5,   o:25,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/688555bc4206449d141d4860/s_688555c2f59cc4c2c162573c.jpg"},
+  {id:87, t:"Dog & Pony Tavern Black T-Shirt",         br:"",                  sz:"L",       p:5,   o:25,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/6885545ba0dc2b741a276591/s_688554622fa054ee767520e3.jpg"},
+  {id:88, t:"Banana Republic Sky Blue V-Neck Tee",     br:"Banana Republic",   sz:"M",       p:5,   o:20,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68855436a9a448856bdfe981/s_6885543abd4ce336b1c60f1e.jpg"},
+  {id:89, t:"Black & Red TICDA Sweatshirt",            br:"",                  sz:"L",       p:5,   o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/688553ec88849acc469d70be/s_688553f2ff353a417f79b4dc.jpg"},
+  {id:90, t:"Fire Goodell T-Shirt",                    br:"",                  sz:"L",       p:5,   o:25,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/688554e39936d64ba8c3dc29/s_688554e84a072b76437c5ecc.jpg"},
+  {id:91, t:"Free Brady T-Shirt",                      br:"",                  sz:"L",       p:5,   o:25,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/688553a32326c82473e68182/s_688553a89553837cc51680d2.jpg"},
+  {id:92, t:"Bruins T-Shirt",                          br:"",                  sz:"L",       p:5,   o:25,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/6885518700154247a00340fe/s_688551922fa054d1c27508b3.jpg"},
+  {id:93, t:"Banana Republic White Casual Button Down",br:"Banana Republic",   sz:"L",       p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/6885535e006e4377f4db1f90/s_68855364b09b7cdcfa388de4.jpg"},
+  {id:94, t:"Men's Plaid Button-Up Shirt",             br:"Banana Republic",   sz:"L",       p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68855138e9c77dcf84fd136d/s_6885513fa951059cb7c63a05.jpg"},
+  {id:95, t:"Reebok Black Short Sleeve Tee",           br:"Reebok",            sz:"L",       p:5,   o:25,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/688550bc310f1cab5374fc7a/s_688550c21986c2165e11f68c.jpg"},
+  {id:96, t:"Banana Republic White & Blue Patterned Shirt",br:"Banana Republic",sz:"L",     p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/6885507721bd42ea2a1ea5c9/s_6885507d05deb302e76b89fe.jpg"},
+  {id:97, t:"Men's Checkered Shirt",                   br:"Bonobos",           sz:"L",       p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68855026a9a448e2bcdfc64e/s_6885502d9f034c472e7e5fd0.jpg"},
+  {id:98, t:"Banana Republic Navy & White Plaid Shirt",br:"Banana Republic",   sz:"L",       p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/6885207d21bd4237061ce36c/s_68852082bd4ce327f4c42c9f.jpg"},
+  {id:99, t:"GAP Men's Gingham Shirt",                 br:"GAP",               sz:"M",       p:9,   o:25,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68851ffc2c9e44f98fa33a0d/s_68852001850012e13428af76.jpg"},
+  {id:100,t:"Old Navy Men's Patterned Gray Shirt",     br:"Old Navy",          sz:"L",       p:8,   o:20,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68851f433509d1ce1118d542/s_68851f4df6035a5d5c88367c.jpg"},
+  {id:101,t:"Banana Republic Men's Gingham Shirt",     br:"Banana Republic",   sz:"L",       p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68851ee4c71ba1675a6203ed/s_68851eeb21b8011edc5db67f.jpg"},
+  {id:102,t:"Men's Red Shirt",                         br:"Urban Pipeline",    sz:"L",       p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68851e79dc3b469341d2914c/s_68851e7e44ad4d58bee1bd03.jpg"},
+  {id:103,t:"Banana Republic Navy Checkered Shirt",    br:"Banana Republic",   sz:"L",       p:10,  o:30,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68851e2ff6035a5d5c882c1f/s_68851e35bedd344e5a2c5554.jpg"},
+  {id:104,t:"Blue Polo Shirt",                         br:"",                  sz:"M",       p:6,   o:20,   dept:"men",   cat:"top",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/68851d7d2fa054a6417320a7/s_68851d862c9e44448ea3232d.jpg"},
+  {id:105,t:"Alcott Men's Dark Blue Jeans",            br:"Alcott",            sz:"W40",     p:10,  o:50,   dept:"men",   cat:"bottoms", st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/688556194a072bbc6d7c6947/s_6885561fbd4ce36b07c61fb0.jpg"},
+  {id:106,t:"Banana Republic Dark Blue Men's Shorts",  br:"Banana Republic",   sz:"W32",     p:5,   o:25,   dept:"men",   cat:"bottoms", st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/07/26/6885551a9553835e44168d94/s_6885552c420644a04f1d43ad.jpg"},
+  {id:107,t:"Flint & Tinder Quilted Waxed Shirt Jacket",br:"Flint and Tinder", sz:"L",       p:85,  o:288,  dept:"men",   cat:"jacket",  st:"sold",      c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/12/01/692e2eada951058f363ee426/s_692e2ed5c4e7b4e60bb03df3.jpg"},
+
+  // ── HOME & OTHER ──
+  {id:108,t:"Rest Evercool Cooling Pillowcases",        br:"Rest",              sz:"OS",      p:20,  o:79,   dept:"other", cat:"acc",     st:"sold",      c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2025/09/16/68c9ad45c4e7b412f43b7ba8/s_68c9ad555919e0205b4db85d.jpg"},
+  {id:109,t:"Fragile Handle with Care Stickers",        br:"",                  sz:"OS",      p:4,   o:10,   dept:"other", cat:"acc",     st:"available", c:"used",  img:"https://di2ponv0v5otw.cloudfront.net/posts/2021/08/23/6123ba47ffba9477832367ec/s_6123ba5ebb5937aef064fb12.jpg"},
+];
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let activeDept  = "all";
+let activeCat   = "";
+let activePrice = "";
+let activeFavs  = new Set(JSON.parse(localStorage.getItem("soutique_favs")||"[]"));
+let cart        = JSON.parse(localStorage.getItem("soutique_cart")||"[]");
+let openProduct = null;
+
+function saveState(){
+  localStorage.setItem("soutique_favs",  JSON.stringify([...activeFavs]));
+  localStorage.setItem("soutique_cart",  JSON.stringify(cart));
+}
+
+// ─────────────────────────────────────────────
+//  FILTER + SORT
+// ─────────────────────────────────────────────
+function setDept(el){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  el.classList.add("active");
+  activeDept = el.dataset.dept;
+  activeCat  = "";
+  document.querySelectorAll(".filter-btn[data-cat]").forEach(b=>b.classList.toggle("active",b.dataset.cat===""));
+  render();
+}
+
+function setCat(el){
+  document.querySelectorAll(".filter-btn[data-cat]").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  activeCat = el.dataset.cat;
+  render();
+}
+
+function setPrice(el){
+  document.querySelectorAll(".filter-btn[data-price]").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  activePrice = el.dataset.price;
+  render();
+}
+
+function resetAll(){
+  activeDept="all"; activeCat=""; activePrice="";
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.dept==="all"));
+  document.querySelectorAll(".filter-btn[data-cat]").forEach(b=>b.classList.toggle("active",b.dataset.cat===""));
+  document.querySelectorAll(".filter-btn[data-price]").forEach(b=>b.classList.toggle("active",b.dataset.price===""));
+  document.getElementById("search-input").value="";
+  document.getElementById("avail-only").checked=false;
+  document.getElementById("nwt-only").checked=false;
+  document.getElementById("sort-sel").value="default";
+  render();
+}
+
+let showFavsOnly = false;
+function toggleWishlist(){
+  showFavsOnly = !showFavsOnly;
+  document.getElementById("fav-btn").style.background = showFavsOnly ? "#fdeaea" : "";
+  render();
+}
+
+function render(){
+  const q       = document.getElementById("search-input").value.toLowerCase().trim();
+  const availOnly = document.getElementById("avail-only").checked;
+  const nwtOnly   = document.getElementById("nwt-only").checked;
+  const sort      = document.getElementById("sort-sel").value;
+
+  let list = P.filter(p=>{
+    if(showFavsOnly && !activeFavs.has(p.id)) return false;
+    if(q && !p.t.toLowerCase().includes(q) && !p.br.toLowerCase().includes(q)) return false;
+
+    if(activeDept==="sale"){ if((p.o-p.p)/p.o < 0.5) return false; }
+    else if(activeDept!=="all"){
+      if(activeDept==="shoes" && p.cat!=="shoes") return false;
+      if(activeDept==="bags"  && p.cat!=="bags" && p.cat!=="acc") return false;
+      if(activeDept==="other" && p.dept!=="other") return false;
+      if(activeDept==="women" && p.dept!=="women") return false;
+      if(activeDept==="men"   && p.dept!=="men")   return false;
+    }
+    if(activeCat && p.cat!==activeCat) return false;
+
+    if(activePrice==="0-15"  && p.p>=15)                 return false;
+    if(activePrice==="15-50" && (p.p<15 || p.p>=50))     return false;
+    if(activePrice==="50-100"&& (p.p<50 || p.p>=100))    return false;
+    if(activePrice==="100+"  && p.p<100)                  return false;
+
+    if(availOnly && p.st!=="available") return false;
+    if(nwtOnly   && p.c!=="nwt" && p.c!=="nwot") return false;
+    return true;
+  });
+
+  if(sort==="price_asc")  list.sort((a,b)=>a.p-b.p);
+  else if(sort==="price_desc") list.sort((a,b)=>b.p-a.p);
+  else if(sort==="savings")    list.sort((a,b)=>(b.o-b.p)-(a.o-a.p));
+  else if(sort==="alpha")      list.sort((a,b)=>a.t.localeCompare(b.t));
+
+  document.getElementById("results-text").textContent = `${list.length} item${list.length!==1?"s":""}`;
+
+  const g = document.getElementById("grid");
+  if(!list.length){
+    g.innerHTML='<div class="no-results"><h3>No items found</h3><p>Try adjusting your filters</p></div>';
+    return;
+  }
+  g.innerHTML = list.map(p=>{
+    const badge = p.st==="sold" ? '<span class="cbadge sold">Sold</span>'
+                : p.st==="nfs"  ? '<span class="cbadge nfs">Display Only</span>'
+                : (p.c==="nwt"||p.c==="nwot") ? '<span class="cbadge nwt">NWT</span>' : "";
+    const favOn = activeFavs.has(p.id) ? " on" : "";
+    const imgEl = p.img
+      ? `<img src="${p.img}" alt="${x(p.t)}" loading="lazy" onerror="imgErr(this)">`
+      : `<div class="ph">No photo</div>`;
+    return `<div class="card${p.st==="sold"?" sold":""}" onclick="openModal(${p.id})">
+      <div class="card-img">${imgEl}${badge}
+        <button class="fav-btn${favOn}" onclick="toggleFav(event,${p.id})">♥</button>
+      </div>
+      <div class="card-body">
+        ${p.br?`<div class="card-brand">${x(p.br)}</div>`:""}
+        <div class="card-title">${x(p.t)}</div>
+        <div class="card-foot">
+          <div><span class="card-price">$${p.p}</span>${p.o?`<span class="card-orig">$${p.o}</span>`:""}</div>
+          <span class="card-size">${p.sz}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ─────────────────────────────────────────────
+//  SIZE FILTER (built from data)
+// ─────────────────────────────────────────────
+(function buildSizes(){
+  const sizes=[...new Set(P.map(p=>p.sz))].sort((a,b)=>{
+    const order=["XXS","XS","S","M","L","XL","0","2","4","6","8","OS"];
+    const ai=order.indexOf(a), bi=order.indexOf(b);
+    if(ai>=0&&bi>=0) return ai-bi;
+    if(ai>=0) return -1; if(bi>=0) return 1;
+    return a.localeCompare(b);
+  });
+  const wrap=document.getElementById("size-filters");
+  const allBtn=document.createElement("button");
+  allBtn.className="filter-btn active"; allBtn.dataset.sz=""; allBtn.textContent="All";
+  allBtn.onclick=()=>{document.querySelectorAll(".filter-btn[data-sz]").forEach(b=>b.classList.remove("active"));allBtn.classList.add("active");activeSz="";render();};
+  wrap.appendChild(allBtn);
+  sizes.forEach(s=>{
+    const b=document.createElement("button");
+    b.className="filter-btn"; b.dataset.sz=s; b.textContent=s;
+    b.onclick=()=>{document.querySelectorAll(".filter-btn[data-sz]").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeSz=s;render();};
+    wrap.appendChild(b);
+  });
+})();
+let activeSz="";
+
+// ─────────────────────────────────────────────
+//  FAV
+// ─────────────────────────────────────────────
+function toggleFav(e,id){
+  e.stopPropagation();
+  if(activeFavs.has(id)) activeFavs.delete(id); else activeFavs.add(id);
+  saveState(); syncFavBadge(); render();
+}
+function syncFavBadge(){
+  const b=document.getElementById("fav-badge");
+  b.textContent=activeFavs.size;
+  b.classList.toggle("on",activeFavs.size>0);
+}
+
+// ─────────────────────────────────────────────
+//  MODAL
+// ─────────────────────────────────────────────
+function openModal(id){
+  const p=P.find(x=>x.id===id); openProduct=p;
+  const img=document.getElementById("m-img");
+  img.style.display=""; img.src=p.img||""; img.alt=p.t;
+  if(!p.img) imgErr(img);
+  document.getElementById("m-brand").textContent=p.br;
+  document.getElementById("m-title").textContent=p.t;
+  document.getElementById("m-price").textContent=`$${p.p}`;
+  document.getElementById("m-orig").textContent=p.o?`$${p.o}`:"";
+  const saved=p.o?p.o-p.p:0, pct=p.o?Math.round(saved/p.o*100):0;
+  document.getElementById("m-save").textContent=saved>0?`Save $${saved} (${pct}% off)`:"";
+  const condLabel=p.c==="nwt"?"New with tags":p.c==="nwot"?"New without tags":"Pre-loved";
+  const stChip=p.st==="sold"?`<span class="chip sold-c">● Sold</span>`
+               :p.st==="nfs"?`<span class="chip nfs-c">● Display only</span>`
+               :`<span class="chip avail">● Available</span>`;
+  document.getElementById("m-chips").innerHTML=
+    `<span class="chip">Size ${p.sz}</span><span class="chip">${condLabel}</span>${stChip}`+
+    (p.br?`<span class="chip">${x(p.br)}</span>`:"");
+  const btn=document.getElementById("m-add");
+  btn.disabled=p.st!=="available";
+  btn.textContent=p.st==="sold"?"Sold":p.st==="nfs"?"Not For Sale":"Add to Cart";
+  document.getElementById("overlay").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeModal(){document.getElementById("overlay").classList.remove("open");document.body.style.overflow="";}
+function onOvClick(e){if(e.target===document.getElementById("overlay"))closeModal();}
+
+// ─────────────────────────────────────────────
+//  CART
+// ─────────────────────────────────────────────
+function addFromModal(){
+  if(!openProduct||openProduct.st!=="available") return;
+  cart.push({...openProduct});
+  saveState(); syncCart(); closeModal();
+  toast(`Added: ${openProduct.t}`);
+}
+function removeFromCart(i){cart.splice(i,1);saveState();syncCart();}
+
+function syncCart(){
+  const badge=document.getElementById("cart-badge");
+  badge.textContent=cart.length; badge.classList.toggle("on",cart.length>0);
+  const body=document.getElementById("cart-body");
+  const foot=document.getElementById("cart-foot");
+  if(!cart.length){body.innerHTML='<div class="cart-empty">Your cart is empty.<br>Browse the collection above!</div>';foot.style.display="none";return;}
+  body.innerHTML=cart.map((p,i)=>`<div class="ci">
+    ${p.img?`<img src="${p.img}" alt="${x(p.t)}" onerror="imgErr(this)">`:`<div class="ci-ph"></div>`}
+    <div class="ci-info">
+      <div class="ci-title">${x(p.t)}</div>
+      <div class="ci-meta">Size ${p.sz}${p.br?" · "+x(p.br):""}</div>
+      <div class="ci-price">$${p.p}</div>
+    </div>
+    <button class="ci-remove" onclick="removeFromCart(${i})">✕</button>
+  </div>`).join("");
+  const total=cart.reduce((s,p)=>s+p.p,0);
+  document.getElementById("cart-total").textContent=`$${total}`;
+  const note=document.getElementById("cart-note");
+  if(cart.length>=2){const d=Math.round(total*.7);note.textContent=`30% bundle discount may apply — approx. $${d}`;}
+  else{note.textContent="Add 1 more item to qualify for 30% off!";}
+  foot.style.display="block";
+}
+
+function openCart(){
+  document.getElementById("cart-backdrop").classList.add("open");
+  document.getElementById("cart-drawer").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeCart(){
+  document.getElementById("cart-backdrop").classList.remove("open");
+  document.getElementById("cart-drawer").classList.remove("open");
+  document.body.style.overflow="";
+}
+
+// ─────────────────────────────────────────────
+//  SIDEBAR (mobile)
+// ─────────────────────────────────────────────
+function openSidebar(){document.getElementById("sidebar").classList.add("open")}
+function closeSidebar(){document.getElementById("sidebar").classList.remove("open")}
+
+// ─────────────────────────────────────────────
+//  HELPERS
+// ─────────────────────────────────────────────
+function imgErr(img){
+  img.style.display="none";
+  const w=img.parentElement;
+  if(!w.querySelector(".ph")){const d=document.createElement("div");d.className="ph";d.textContent="No photo";w.appendChild(d);}
+}
+function x(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+let tt;
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2800);}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+syncFavBadge();
+syncCart();
+render();
+</script>
+</body>
+</html>
