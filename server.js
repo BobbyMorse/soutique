@@ -219,7 +219,11 @@ function sanitize(body) {
   };
 }
 
-app.listen(PORT, () => {
-  console.log(`\n  S O U T I Q U E  —  ${products.length} products loaded`);
-  console.log(`  http://localhost:${PORT}\n`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`\n  S O U T I Q U E  —  ${products.length} products loaded`);
+    console.log(`  http://localhost:${PORT}\n`);
+  });
+} else {
+  module.exports = app;
+}
