@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop — S O U T I Q U E</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.sb-close{display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--mid);margin-bottom:.8rem}
+@media(max-width:860px){.sb-close{display:block}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <strong>30% OFF</strong> when you buy 2+ items &nbsp;·&nbsp;
+  <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">S <em>O</em> U T I Q U E</a>
+    <div class="header-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Search items or brands…" oninput="applyFilters()">
+    </div>
+    <div class="header-actions">
+      <button class="hbtn" id="fav-btn" onclick="toggleFavsOnly()">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Saved <span class="hbadge" id="fav-badge">0</span>
+      </button>
+      <button class="hbtn" onclick="openCart()">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Cart <span class="hbadge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-scroll" id="nav-tabs">
+    <div class="ntab active" data-dept="all"   onclick="setDept(this)">All Items</div>
+    <div class="ntab"        data-dept="women" onclick="setDept(this)">Women</div>
+    <div class="ntab"        data-dept="men"   onclick="setDept(this)">Men</div>
+    <div class="ntab"        data-dept="shoes" onclick="setDept(this)">Shoes</div>
+    <div class="ntab"        data-dept="bags"  onclick="setDept(this)">Bags &amp; Accessories</div>
+    <div class="ntab"        data-dept="other" onclick="setDept(this)">Home &amp; Other</div>
+    <div class="ntab"        data-dept="sale"  onclick="setDept(this)">🏷 Best Deals</div>
+  </div>
+</div>
+
+<div class="page-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sb-close" onclick="document.getElementById('sidebar').classList.remove('open')">✕ Close</button>
+
+    <div class="sb-title">Category</div>
+    <button class="sb-btn active" data-cat=""        onclick="setCat(this)">All</button>
+    <button class="sb-btn"        data-cat="dress"   onclick="setCat(this)">Dresses</button>
+    <button class="sb-btn"        data-cat="top"     onclick="setCat(this)">Tops &amp; Shirts</button>
+    <button class="sb-btn"        data-cat="jacket"  onclick="setCat(this)">Jackets &amp; Coats</button>
+    <button class="sb-btn"        data-cat="bottoms" onclick="setCat(this)">Bottoms</button>
+    <button class="sb-btn"        data-cat="shoes"   onclick="setCat(this)">Shoes</button>
+    <button class="sb-btn"        data-cat="bags"    onclick="setCat(this)">Bags</button>
+    <button class="sb-btn"        data-cat="acc"     onclick="setCat(this)">Accessories</button>
+
+    <div class="sb-title">Size</div>
+    <div id="size-btns"></div>
+
+    <div class="sb-title">Price</div>
+    <button class="sb-btn active" data-price=""       onclick="setPrice(this)">Any</button>
+    <button class="sb-btn"        data-price="0-15"   onclick="setPrice(this)">Under $15</button>
+    <button class="sb-btn"        data-price="15-50"  onclick="setPrice(this)">$15 – $50</button>
+    <button class="sb-btn"        data-price="50-100" onclick="setPrice(this)">$50 – $100</button>
+    <button class="sb-btn"        data-price="100-999999" onclick="setPrice(this)">$100+</button>
+
+    <div class="sb-title">Condition</div>
+    <label class="sb-check"><input type="checkbox" id="avail-chk" onchange="applyFilters()"> Available only</label>
+    <label class="sb-check"><input type="checkbox" id="nwt-chk"   onchange="applyFilters()"> NWT / NWOT</label>
+  </aside>
+
+  <!-- MAIN -->
+  <div>
+    <div class="toolbar">
+      <span class="results-txt" id="results-txt">Loading…</span>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="filter-toggle btn btn-sm btn-outline" onclick="document.getElementById('sidebar').classList.add('open')">☰ Filter</button>
+        <select class="sort-sel" id="sort-sel" onchange="applyFilters()">
+          <option value="default">Default</option>
+          <option value="price_asc">Price: Low → High</option>
+          <option value="price_desc">Price: High → Low</option>
+          <option value="savings">Best Savings</option>
+          <option value="alpha">A – Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="product-grid" id="grid"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>S O U T I Q U E &nbsp;·&nbsp; <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a></p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+injectCartDrawer();
+syncBadges();
+
+let activeDept  = 'all';
+let activeCat   = '';
+let activePrice = '';
+let favsOnly    = false;
+
+// ── read URL params ─────────────────────────────────────
+const params = new URLSearchParams(location.search);
+if (params.get('dept'))  { activeDept = params.get('dept'); }
+if (params.get('q'))     { document.getElementById('search-input').value = params.get('q'); }
+if (params.get('favs'))  { favsOnly = true; }
+if (params.get('cat'))   { activeCat = params.get('cat'); }
+
+// Sync tab UI
+document.querySelectorAll('.ntab').forEach(t => {
+  t.classList.toggle('active', t.dataset.dept === activeDept);
+});
+document.querySelectorAll('.sb-btn[data-cat]').forEach(b => {
+  b.classList.toggle('active', b.dataset.cat === activeCat);
+});
+
+// ── Sizes ───────────────────────────────────────────────
+API.getCategories().then(({ sizes }) => {
+  const wrap = document.getElementById('size-btns');
+  const allB = document.createElement('button');
+  allB.className = 'sb-btn active'; allB.dataset.sz = ''; allB.textContent = 'All';
+  allB.onclick = () => { activeSz = ''; setActive(allB, '[data-sz]'); applyFilters(); };
+  wrap.appendChild(allB);
+  const priority = ['XXS','XS','S','M','L','XL','0','2','4','6','8','OS'];
+  sizes.sort((a,b) => { const ai = priority.indexOf(a), bi = priority.indexOf(b); if(ai>=0&&bi>=0) return ai-bi; if(ai>=0) return -1; if(bi>=0) return 1; return a.localeCompare(b); });
+  sizes.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sb-btn'; b.dataset.sz = s; b.textContent = s;
+    b.onclick = () => { activeSz = s; setActive(b, '[data-sz]'); applyFilters(); };
+    wrap.appendChild(b);
+  });
+  applyFilters();
+});
+
+let activeSz = '';
+
+function setDept(el) { activeDept = el.dataset.dept; setActive(el, '.ntab'); applyFilters(); }
+function setCat(el)  { activeCat  = el.dataset.cat;  setActive(el, '[data-cat]'); applyFilters(); }
+function setPrice(el){ activePrice = el.dataset.price; setActive(el, '[data-price]'); applyFilters(); }
+function setActive(el, sel) { document.querySelectorAll(sel).forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+
+function toggleFavsOnly() {
+  favsOnly = !favsOnly;
+  document.getElementById('fav-btn').style.background = favsOnly ? '#fdeaea' : '';
+  applyFilters();
+}
+
+async function applyFilters() {
+  const q         = document.getElementById('search-input').value.trim();
+  const availOnly = document.getElementById('avail-chk').checked;
+  const nwtOnly   = document.getElementById('nwt-chk').checked;
+  const sort      = document.getElementById('sort-sel').value;
+
+  const queryParams = { dept: activeDept, cat: activeCat, sz: activeSz, sort,
+    q: q || undefined,
+    price: activePrice || undefined,
+    available: availOnly ? '1' : undefined,
+    nwt: nwtOnly ? '1' : undefined };
+
+  let { products, count } = await API.getProducts(queryParams);
+
+  if (favsOnly) {
+    const favs = Cart.getFavs();
+    products = products.filter(p => favs.has(p.id));
+    count = products.length;
+  }
+
+  document.getElementById('results-txt').textContent = `${count} item${count !== 1 ? 's' : ''}`;
+  const grid = document.getElementById('grid');
+  if (!products.length) {
+    grid.innerHTML = '<div class="no-results"><h3>No items found</h3><p>Try adjusting your filters</p></div>';
+    return;
+  }
+  grid.innerHTML = products.map(p => cardHTML(p)).join('');
+}
+</script>
+</body>
+</html>

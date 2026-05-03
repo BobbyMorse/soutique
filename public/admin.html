@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — S O U T I Q U E</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+body { background: #f4f4f4; }
+.adm-wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+.adm-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+.adm-header h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+.adm-tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--light); padding-bottom: .75rem; }
+.adm-tab { padding: .45rem 1rem; border-radius: 6px; font-size: .85rem; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--mid); }
+.adm-tab.active { background: var(--dark); color: #fff; }
+
+/* Form */
+.adm-form { background: var(--white); border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.adm-form h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1.2rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: .3rem; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: .78rem; font-weight: 500; color: var(--mid); text-transform: uppercase; letter-spacing: .07em; }
+.form-group input, .form-group select, .form-group textarea {
+  padding: .5rem .75rem; border: 1.5px solid var(--light); border-radius: 6px;
+  font-size: .88rem; font-family: inherit; background: var(--white); outline: none;
+  transition: border-color .15s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.img-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 6px; background: #f0ece6; margin-top: .4rem; display: none; }
+.form-actions { display: flex; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+/* Table */
+.adm-table-wrap { background: var(--white); border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); overflow: hidden; margin-top: 1.5rem; }
+.adm-toolbar { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--light); flex-wrap: wrap; }
+.adm-toolbar input { flex: 1; min-width: 200px; padding: .45rem .8rem; border: 1.5px solid var(--light); border-radius: 6px; font-size: .85rem; font-family: inherit; outline: none; }
+.adm-toolbar input:focus { border-color: var(--gold); }
+.tbl { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.tbl th { background: #f8f6f3; padding: .6rem .9rem; text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--mid); border-bottom: 1px solid var(--light); font-weight: 600; }
+.tbl td { padding: .6rem .9rem; border-bottom: 1px solid #f0ede8; vertical-align: middle; }
+.tbl tr:hover td { background: #fdfcfb; }
+.tbl img { width: 44px; height: 52px; object-fit: cover; border-radius: 4px; background: #f0ece6; }
+.tbl .no-img { width: 44px; height: 52px; background: #f0ece6; border-radius: 4px; display: inline-block; }
+.status-pill { padding: .14rem .5rem; border-radius: 10px; font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.sp-available { background: #e8f5ee; color: var(--green); }
+.sp-sold      { background: #fdeaea; color: var(--red); }
+.sp-nfs       { background: #f0f0f0; color: #888; }
+.tbl-actions { display: flex; gap: .4rem; }
+.tbl-btn { background: none; border: 1px solid var(--light); border-radius: 5px; padding: .24rem .55rem; font-size: .75rem; cursor: pointer; font-family: inherit; }
+.tbl-btn:hover { background: var(--bg); }
+.tbl-btn.del:hover { border-color: var(--red); color: var(--red); }
+.pagination { display: flex; align-items: center; gap: .5rem; padding: .875rem 1.2rem; border-top: 1px solid var(--light); justify-content: flex-end; }
+.pag-btn { background: var(--white); border: 1px solid var(--light); border-radius: 5px; padding: .3rem .7rem; font-size: .8rem; cursor: pointer; }
+.pag-btn:disabled { opacity: .4; cursor: not-allowed; }
+.pag-info { font-size: .78rem; color: var(--mid); }
+
+/* Login overlay */
+.login-overlay { position: fixed; inset: 0; background: var(--navy); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.login-box { background: var(--white); border-radius: 14px; padding: 2.5rem; width: 340px; text-align: center; }
+.login-box h1 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: .3rem; }
+.login-box p { font-size: .82rem; color: var(--mid); margin-bottom: 1.5rem; }
+.login-box input { width: 100%; padding: .6rem .9rem; border: 1.5px solid var(--light); border-radius: 7px; font-size: .9rem; font-family: inherit; margin-bottom: .75rem; outline: none; }
+.login-box input:focus { border-color: var(--gold); }
+.login-err { color: var(--red); font-size: .78rem; margin-top: .4rem; min-height: 1rem; }
+
+/* Sync banner */
+.sync-bar { background: var(--navy); color: #b8c8e0; padding: .75rem 1.5rem; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.sync-bar p { font-size: .83rem; }
+.sync-bar strong { color: #fff; }
+
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .tbl th:nth-child(5), .tbl td:nth-child(5),
+  .tbl th:nth-child(6), .tbl td:nth-child(6) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <h1>S <em style="color:var(--gold);font-style:normal">O</em> U T I Q U E</h1>
+    <p>Admin access required</p>
+    <input type="password" id="key-input" placeholder="Admin password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-gold btn-full" onclick="doLogin()">Enter</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<div class="topbar">
+  <strong>Admin Panel</strong> &nbsp;·&nbsp; <a href="index.html">← Back to site</a>
+</div>
+
+<div class="adm-wrap">
+  <div class="adm-header">
+    <h1>Product Manager</h1>
+    <div style="display:flex;gap:.6rem;align-items:center">
+      <span id="hdr-count" style="font-size:.82rem;color:var(--mid)"></span>
+      <a href="shop.html" class="btn btn-outline btn-sm" target="_blank">View Shop ↗</a>
+    </div>
+  </div>
+
+  <div class="sync-bar">
+    <p><strong>Poshmark Sync</strong> — pull the latest listings from your closet and update all products</p>
+    <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="doSync()" id="sync-btn">↻ Sync Now</button>
+  </div>
+
+  <div class="adm-tabs">
+    <button class="adm-tab active" onclick="showTab('list',this)">All Products</button>
+    <button class="adm-tab" onclick="showTab('add',this)">+ Add New Item</button>
+  </div>
+
+  <!-- ADD FORM -->
+  <div id="tab-add" style="display:none">
+    <div class="adm-form">
+      <h2 id="form-title">Add New Item</h2>
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Title *</label>
+          <input type="text" id="f-title" placeholder="e.g. Banana Republic Silk Blouse">
+        </div>
+        <div class="form-group">
+          <label>Brand</label>
+          <input type="text" id="f-brand" placeholder="e.g. Banana Republic">
+        </div>
+        <div class="form-group">
+          <label>Size *</label>
+          <input type="text" id="f-size" placeholder="e.g. M, 8, OS">
+        </div>
+        <div class="form-group">
+          <label>Price ($) *</label>
+          <input type="number" id="f-price" placeholder="15" min="0" step="1">
+        </div>
+        <div class="form-group">
+          <label>Original Price ($)</label>
+          <input type="number" id="f-orig" placeholder="45" min="0" step="1">
+        </div>
+        <div class="form-group">
+          <label>Department *</label>
+          <select id="f-dept">
+            <option value="women">Women</option>
+            <option value="men">Men</option>
+            <option value="shoes">Shoes</option>
+            <option value="bags">Bags &amp; Accessories</option>
+            <option value="other">Home &amp; Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="f-cat">
+            <option value="dress">Dresses</option>
+            <option value="top">Tops &amp; Shirts</option>
+            <option value="jacket">Jackets &amp; Coats</option>
+            <option value="bottoms">Bottoms</option>
+            <option value="shoes">Shoes</option>
+            <option value="bags">Bags</option>
+            <option value="acc">Accessories</option>
+            <option value="home">Home</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="available">Available</option>
+            <option value="sold">Sold</option>
+            <option value="nfs">Display Only</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Condition</label>
+          <select id="f-cond">
+            <option value="used">Pre-loved</option>
+            <option value="nwt">New with Tags (NWT)</option>
+            <option value="nwot">New without Tags (NWOT)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Image URL</label>
+          <input type="url" id="f-image" placeholder="https://…" oninput="previewImg(this.value)">
+          <img id="img-preview" class="img-preview" alt="Preview">
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="f-desc" placeholder="Item details, measurements, etc."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-gold" onclick="submitForm()">Save Item</button>
+        <button class="btn btn-outline" onclick="resetForm()">Clear</button>
+        <button class="btn btn-outline" id="cancel-edit" style="display:none" onclick="cancelEdit()">Cancel Edit</button>
+      </div>
+      <p id="form-msg" style="font-size:.8rem;margin-top:.75rem"></p>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="tab-list">
+    <div class="adm-table-wrap">
+      <div class="adm-toolbar">
+        <input type="text" id="tbl-search" placeholder="Search by title or brand…" oninput="filterTable()">
+        <select id="tbl-status" onchange="filterTable()" style="padding:.42rem .7rem;border:1.5px solid var(--light);border-radius:6px;font-size:.82rem;background:var(--white);outline:none">
+          <option value="">All statuses</option>
+          <option value="available">Available</option>
+          <option value="sold">Sold</option>
+          <option value="nfs">Display Only</option>
+        </select>
+        <span id="tbl-count" style="font-size:.78rem;color:var(--mid);margin-left:auto"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" id="main-tbl">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Title</th>
+              <th>Brand</th>
+              <th>Size</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button class="pag-btn" id="pag-prev" onclick="changePage(-1)">‹ Prev</button>
+        <span class="pag-info" id="pag-info"></span>
+        <button class="pag-btn" id="pag-next" onclick="changePage(1)">Next ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PAGE_SIZE = 50;
+let adminKey = '';
+let allProducts = [];
+let filtered = [];
+let page = 0;
+
+// ── Login ─────────────────────────────────────────────────────
+const stored = sessionStorage.getItem('adm_key');
+if (stored) { adminKey = stored; document.getElementById('login-overlay').style.display = 'none'; init(); }
+
+function doLogin() {
+  const k = document.getElementById('key-input').value.trim();
+  if (!k) return;
+  adminKey = k;
+  fetch('/api/admin/products', { headers: { 'x-admin-key': k } })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(() => {
+      sessionStorage.setItem('adm_key', k);
+      document.getElementById('login-overlay').style.display = 'none';
+      init();
+    })
+    .catch(() => { document.getElementById('login-err').textContent = 'Incorrect password'; });
+}
+
+function headers() { return { 'Content-Type': 'application/json', 'x-admin-key': adminKey }; }
+
+// ── Init ──────────────────────────────────────────────────────
+async function init() {
+  const data = await fetch('/api/admin/products', { headers: { 'x-admin-key': adminKey } }).then(r => r.json());
+  allProducts = data.products;
+  document.getElementById('hdr-count').textContent = `${allProducts.length} products`;
+  applyFilter();
+}
+
+// ── Tabs ──────────────────────────────────────────────────────
+function showTab(name, el) {
+  document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-list').style.display = name === 'list' ? 'block' : 'none';
+  document.getElementById('tab-add').style.display  = name === 'add'  ? 'block' : 'none';
+}
+
+// ── Table ─────────────────────────────────────────────────────
+function applyFilter() {
+  const q  = (document.getElementById('tbl-search')?.value || '').toLowerCase();
+  const st = document.getElementById('tbl-status')?.value || '';
+  filtered = allProducts.filter(p => {
+    const matchQ  = !q  || (p.title||'').toLowerCase().includes(q) || (p.brand||'').toLowerCase().includes(q);
+    const matchSt = !st || p.status === st;
+    return matchQ && matchSt;
+  });
+  page = 0;
+  renderTable();
+}
+function filterTable() { applyFilter(); }
+
+function renderTable() {
+  const start = page * PAGE_SIZE;
+  const slice = filtered.slice(start, start + PAGE_SIZE);
+  document.getElementById('tbl-count').textContent = `${filtered.length} items`;
+  document.getElementById('pag-info').textContent  = `${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length}`;
+  document.getElementById('pag-prev').disabled = page === 0;
+  document.getElementById('pag-next').disabled = start + PAGE_SIZE >= filtered.length;
+
+  document.getElementById('tbl-body').innerHTML = slice.map(p => `
+    <tr>
+      <td>${p.image ? `<img src="${p.image}" alt="" onerror="this.style.display='none'">` : '<span class="no-img"></span>'}</td>
+      <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}</td>
+      <td style="color:var(--gold);font-size:.75rem">${esc(p.brand||'')}</td>
+      <td>${esc(p.size)}</td>
+      <td>$${p.price}${p.orig ? `<br><span style="font-size:.72rem;color:var(--mid);text-decoration:line-through">$${p.orig}</span>` : ''}</td>
+      <td><span class="status-pill sp-${p.status}">${p.status}</span></td>
+      <td><div class="tbl-actions">
+        <button class="tbl-btn" onclick="editItem(${p.id})">Edit</button>
+        <button class="tbl-btn del" onclick="deleteItem(${p.id})">Del</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function changePage(dir) { page += dir; renderTable(); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Form ──────────────────────────────────────────────────────
+function resetForm() {
+  ['f-title','f-brand','f-size','f-price','f-orig','f-image','f-desc'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('f-dept').value   = 'women';
+  document.getElementById('f-cat').value    = 'top';
+  document.getElementById('f-status').value = 'available';
+  document.getElementById('f-cond').value   = 'used';
+  document.getElementById('edit-id').value  = '';
+  document.getElementById('form-title').textContent = 'Add New Item';
+  document.getElementById('cancel-edit').style.display = 'none';
+  document.getElementById('form-msg').textContent = '';
+  document.getElementById('img-preview').style.display = 'none';
+}
+
+function previewImg(url) {
+  const img = document.getElementById('img-preview');
+  if (url) { img.src = url; img.style.display = 'block'; }
+  else img.style.display = 'none';
+}
+
+function editItem(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('edit-id').value  = id;
+  document.getElementById('f-title').value  = p.title  || '';
+  document.getElementById('f-brand').value  = p.brand  || '';
+  document.getElementById('f-size').value   = p.size   || '';
+  document.getElementById('f-price').value  = p.price  || '';
+  document.getElementById('f-orig').value   = p.orig   || '';
+  document.getElementById('f-dept').value   = p.dept   || 'women';
+  document.getElementById('f-cat').value    = p.cat    || 'top';
+  document.getElementById('f-status').value = p.status || 'available';
+  document.getElementById('f-cond').value   = p.cond   || 'used';
+  document.getElementById('f-image').value  = p.image  || '';
+  document.getElementById('f-desc').value   = p.description || '';
+  previewImg(p.image);
+  document.getElementById('form-title').textContent = 'Edit Item';
+  document.getElementById('cancel-edit').style.display = 'inline-flex';
+  document.getElementById('form-msg').textContent = '';
+  // Switch to add tab
+  document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.adm-tab')[1].classList.add('active');
+  document.getElementById('tab-list').style.display = 'none';
+  document.getElementById('tab-add').style.display  = 'block';
+  window.scrollTo(0, 0);
+}
+
+function cancelEdit() { resetForm(); showTab('list', document.querySelectorAll('.adm-tab')[0]); }
+
+async function submitForm() {
+  const msg = document.getElementById('form-msg');
+  const title = document.getElementById('f-title').value.trim();
+  const price = Number(document.getElementById('f-price').value);
+  if (!title) { msg.textContent = 'Title is required.'; msg.style.color = 'var(--red)'; return; }
+  if (!price)  { msg.textContent = 'Price is required.'; msg.style.color = 'var(--red)'; return; }
+
+  const body = {
+    title, price,
+    brand:       document.getElementById('f-brand').value.trim(),
+    size:        document.getElementById('f-size').value.trim() || 'OS',
+    orig:        Number(document.getElementById('f-orig').value) || null,
+    dept:        document.getElementById('f-dept').value,
+    cat:         document.getElementById('f-cat').value,
+    status:      document.getElementById('f-status').value,
+    cond:        document.getElementById('f-cond').value,
+    image:       document.getElementById('f-image').value.trim(),
+    description: document.getElementById('f-desc').value.trim(),
+  };
+
+  const editId = document.getElementById('edit-id').value;
+  const url    = editId ? `/api/admin/products/${editId}` : '/api/admin/products';
+  const method = editId ? 'PUT' : 'POST';
+
+  const res = await fetch(url, { method, headers: headers(), body: JSON.stringify(body) });
+  if (!res.ok) { msg.textContent = 'Error saving item.'; msg.style.color = 'var(--red)'; return; }
+  const saved = await res.json();
+
+  if (editId) {
+    const idx = allProducts.findIndex(p => p.id === saved.id);
+    if (idx !== -1) allProducts[idx] = saved;
+    msg.textContent = '✓ Item updated.';
+  } else {
+    allProducts.unshift(saved);
+    msg.textContent = '✓ Item added.';
+  }
+  msg.style.color = 'var(--green)';
+  document.getElementById('hdr-count').textContent = `${allProducts.length} products`;
+  applyFilter();
+  if (!editId) resetForm();
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+  const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE', headers: { 'x-admin-key': adminKey } });
+  if (!res.ok) { alert('Error deleting item.'); return; }
+  allProducts = allProducts.filter(p => p.id !== id);
+  document.getElementById('hdr-count').textContent = `${allProducts.length} products`;
+  applyFilter();
+}
+
+// ── Sync ─────────────────────────────────────────────────────
+async function doSync() {
+  const btn = document.getElementById('sync-btn');
+  if (!confirm('This will re-fetch all listings from Poshmark and overwrite local product data. Continue?')) return;
+  btn.textContent = '↻ Syncing… (this may take 30–60s)';
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/admin/sync', { method: 'POST', headers: { 'x-admin-key': adminKey } });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    alert(`Sync complete — ${data.count} products loaded.`);
+    await init();
+  } catch (e) {
+    alert('Sync failed: ' + e.message);
+  } finally {
+    btn.textContent = '↻ Sync Now';
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

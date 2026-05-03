@@ -1,0 +1,5 @@
+node_modules/
+soutique_listings.json
+soutique_listings.csv
+*.log
+.env

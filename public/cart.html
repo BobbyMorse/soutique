@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart — S O U T I Q U E</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.cart-page{max-width:900px;margin:2.5rem auto;padding:0 1.5rem;display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start}
+.cart-page h1{font-family:'Playfair Display',serif;font-size:1.6rem;grid-column:1/-1;margin-bottom:.2rem}
+.cart-items{display:flex;flex-direction:column;gap:1rem}
+.ci-card{background:var(--white);border-radius:12px;padding:1rem;display:flex;gap:1rem;align-items:flex-start;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ci-card img,.ci-card .ci-ph{width:80px;height:96px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.ci-card .ci-ph{background:#f0ece6}
+.ci-card .ci-info{flex:1;min-width:0}
+.ci-card .ci-title{font-size:.9rem;font-weight:500;margin-bottom:.2rem}
+.ci-card .ci-meta{font-size:.77rem;color:var(--mid);margin-bottom:.3rem}
+.ci-card .ci-price{font-size:1rem;font-weight:700}
+.ci-rm{background:none;border:none;color:var(--mid);font-size:.9rem;padding:.3rem;cursor:pointer;flex-shrink:0}
+.ci-rm:hover{color:var(--red)}
+.order-summary{background:var(--white);border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.06);position:sticky;top:130px}
+.order-summary h2{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1.2rem}
+.sum-row{display:flex;justify-content:space-between;font-size:.87rem;margin-bottom:.6rem}
+.sum-row.total{font-weight:700;font-size:1rem;border-top:1px solid var(--light);padding-top:.75rem;margin-top:.5rem}
+.sum-discount{color:var(--green);font-size:.8rem;margin-bottom:.9rem;line-height:1.4}
+.cart-empty{text-align:center;padding:4rem 1rem;color:var(--mid);grid-column:1/-1}
+.cart-empty h2{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--dark);margin-bottom:.5rem}
+@media(max-width:700px){
+  .cart-page{grid-template-columns:1fr}
+  .order-summary{position:static}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <strong>30% OFF</strong> when you buy 2+ items &nbsp;·&nbsp;
+  <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">S <em>O</em> U T I Q U E</a>
+    <div class="header-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search…" onkeydown="if(event.key==='Enter')window.location='shop.html?q='+this.value">
+    </div>
+    <div class="header-actions">
+      <a href="shop.html?favs=1" class="hbtn" id="fav-btn">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Saved <span class="hbadge" id="fav-badge">0</span>
+      </a>
+      <button class="hbtn" onclick="openCart()">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Cart <span class="hbadge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="cart-page" id="cart-page">
+  <h1>Your Cart</h1>
+  <div id="cart-main"></div>
+  <div id="cart-summary"></div>
+</div>
+
+<footer class="site-footer">
+  <p>S O U T I Q U E &nbsp;·&nbsp; <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a></p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+injectCartDrawer();
+syncBadges();
+
+function render() {
+  const items = Cart.getItems();
+  const main  = document.getElementById('cart-main');
+  const sum   = document.getElementById('cart-summary');
+
+  if (!items.length) {
+    main.innerHTML = `
+      <div class="cart-empty">
+        <h2>Your cart is empty</h2>
+        <p style="margin-bottom:1.4rem">Browse the shop to find something you love.</p>
+        <a href="shop.html" class="btn btn-gold">Browse All Items</a>
+      </div>`;
+    sum.innerHTML = '';
+    return;
+  }
+
+  main.innerHTML = `<div class="cart-items">${items.map((p, i) => `
+    <div class="ci-card">
+      ${p.image ? `<img src="${p.image}" alt="${esc(p.title)}" onerror="this.style.display='none'">` : '<div class="ci-ph"></div>'}
+      <div class="ci-info">
+        <div class="ci-title"><a href="product.html?id=${p.id}">${esc(p.title)}</a></div>
+        <div class="ci-meta">Size ${p.size}${p.brand ? ' · ' + esc(p.brand) : ''}</div>
+        <div class="ci-price">$${p.price}</div>
+      </div>
+      <button class="ci-rm" title="Remove" onclick="Cart.remove(${i});render();toast('Removed')">✕</button>
+    </div>`).join('')}
+    <div style="margin-top:.5rem">
+      <button onclick="Cart.clear();render();toast('Cart cleared')" style="background:none;border:none;font-size:.78rem;color:var(--mid);cursor:pointer;text-decoration:underline">Clear all</button>
+    </div>
+  </div>`;
+
+  const subtotal  = Cart.total();
+  const bundle    = items.length >= 2;
+  const discounted = bundle ? Math.round(subtotal * 0.70) : null;
+
+  sum.innerHTML = `
+    <div class="order-summary">
+      <h2>Order Summary</h2>
+      <div class="sum-row"><span>${items.length} item${items.length !== 1 ? 's' : ''}</span><span>$${subtotal}</span></div>
+      ${bundle ? `<div class="sum-row" style="color:var(--green)"><span>30% bundle discount</span><span>−$${subtotal - discounted}</span></div>` : ''}
+      <div class="sum-row total"><span>Estimated Total</span><span>$${bundle ? discounted : subtotal}</span></div>
+      ${bundle
+        ? `<p class="sum-discount">Bundle discount applies on Poshmark when you offer $${discounted} or add all items to a bundle.</p>`
+        : `<p class="sum-discount" style="color:var(--mid)">Add ${2 - items.length} more item to unlock 30% bundle discount!</p>`}
+      <a href="https://poshmark.com/closet/soutique" target="_blank" class="btn btn-gold btn-full" style="margin-bottom:.65rem">
+        Complete Purchase on Poshmark ↗
+      </a>
+      <a href="shop.html" class="btn btn-outline btn-full">Continue Shopping</a>
+      <p style="font-size:.72rem;color:var(--mid);text-align:center;margin-top:.9rem">Purchases are completed on Poshmark. Bundle discount applied during checkout there.</p>
+    </div>`;
+}
+
+Cart.onChange(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — S O U T I Q U E</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.pd-wrap{max-width:1100px;margin:2.5rem auto;padding:0 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.pd-img-box{border-radius:14px;overflow:hidden;background:#f0ece6;aspect-ratio:4/5;position:relative}
+.pd-img-box img{width:100%;height:100%;object-fit:cover}
+.pd-img-box .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:.9rem}
+.pd-info{display:flex;flex-direction:column;gap:1rem}
+.pd-brand{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);font-weight:600}
+.pd-title{font-family:'Playfair Display',serif;font-size:1.7rem;line-height:1.3}
+.pd-chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.pd-price-row{display:flex;align-items:baseline;gap:.6rem}
+.pd-price{font-size:2rem;font-weight:700}
+.pd-orig{font-size:1rem;color:var(--mid);text-decoration:line-through}
+.pd-savings{font-size:.82rem;color:var(--green);font-weight:600}
+.pd-table{border-collapse:collapse;width:100%}
+.pd-table td{padding:.4rem 0;font-size:.86rem;border-bottom:1px solid var(--light)}
+.pd-table td:first-child{color:var(--mid);width:40%}
+.pd-table td:last-child{font-weight:500}
+.pd-actions{display:flex;flex-direction:column;gap:.7rem}
+.pd-posh{font-size:.78rem;color:var(--mid);text-align:center}
+.pd-posh a{color:var(--gold)}
+.related{max-width:1100px;margin:3rem auto 2rem;padding:0 1.5rem}
+.related h2{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1rem}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem}
+@media(max-width:700px){
+  .pd-wrap{grid-template-columns:1fr;gap:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <strong>30% OFF</strong> when you buy 2+ items &nbsp;·&nbsp;
+  <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">S <em>O</em> U T I Q U E</a>
+    <div class="header-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search…" onkeydown="if(event.key==='Enter')window.location='shop.html?q='+this.value">
+    </div>
+    <div class="header-actions">
+      <a href="shop.html?favs=1" class="hbtn" id="fav-btn">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Saved <span class="hbadge" id="fav-badge">0</span>
+      </a>
+      <button class="hbtn" onclick="openCart()">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Cart <span class="hbadge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div style="max-width:1100px;margin:1.2rem auto 0;padding:0 1.5rem">
+  <a href="javascript:history.back()" style="font-size:.82rem;color:var(--mid)">← Back</a>
+</div>
+
+<div class="pd-wrap" id="pd-wrap">
+  <div style="color:var(--mid);font-size:.85rem;grid-column:1/-1">Loading…</div>
+</div>
+
+<div class="related" id="related" style="display:none">
+  <h2>You Might Also Like</h2>
+  <div class="related-grid" id="related-grid"></div>
+</div>
+
+<footer class="site-footer">
+  <p>S O U T I Q U E &nbsp;·&nbsp; <a href="https://poshmark.com/closet/soutique" target="_blank">Full closet on Poshmark ↗</a></p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+injectCartDrawer();
+syncBadges();
+
+const id = new URLSearchParams(location.search).get('id');
+
+function condLabel(c) {
+  if (c === 'nwt')  return 'New with tags';
+  if (c === 'nwot') return 'New without tags';
+  return 'Pre-loved';
+}
+
+async function load() {
+  if (!id) { document.getElementById('pd-wrap').innerHTML = '<p style="grid-column:1/-1;color:var(--mid)">Product not found.</p>'; return; }
+  const p = await API.getProduct(id);
+  if (!p) { document.getElementById('pd-wrap').innerHTML = '<p style="grid-column:1/-1;color:var(--mid)">Product not found.</p>'; return; }
+
+  document.title = `${p.title} — S O U T I Q U E`;
+
+  const savings = p.orig && p.orig > p.price ? Math.round((1 - p.price / p.orig) * 100) : 0;
+  const isSold  = p.status === 'sold';
+  const isNfs   = p.status === 'nfs';
+  const favOn   = Cart.isFav(p.id);
+
+  const imgEl = p.image
+    ? `<img src="${p.image}" alt="${esc(p.title)}" onerror="this.style.display='none'">`
+    : '<div class="ph">No photo available</div>';
+
+  const statusChip = isSold ? '<span class="chip sold-c">Sold</span>'
+    : isNfs ? '<span class="chip nfs-c">Display Only</span>'
+    : '<span class="chip avail">Available</span>';
+  const condChip = `<span class="chip">${condLabel(p.cond)}</span>`;
+
+  const addBtn = isSold || isNfs
+    ? `<button class="btn btn-dark btn-full" disabled>${isSold ? 'Sold' : 'Display Only'}</button>`
+    : `<button class="btn btn-gold btn-full" id="add-btn" onclick="addToCart()">Add to Cart</button>`;
+
+  document.getElementById('pd-wrap').innerHTML = `
+    <div class="pd-img-box">${imgEl}</div>
+    <div class="pd-info">
+      ${p.brand ? `<div class="pd-brand">${esc(p.brand)}</div>` : ''}
+      <h1 class="pd-title">${esc(p.title)}</h1>
+      <div class="pd-chips">${statusChip}${condChip}</div>
+      <div class="pd-price-row">
+        <span class="pd-price">$${p.price}</span>
+        ${p.orig ? `<span class="pd-orig">$${p.orig}</span>` : ''}
+        ${savings >= 10 ? `<span class="pd-savings">${savings}% off</span>` : ''}
+      </div>
+      <table class="pd-table">
+        <tr><td>Size</td><td>${esc(p.size)}</td></tr>
+        ${p.brand ? `<tr><td>Brand</td><td>${esc(p.brand)}</td></tr>` : ''}
+        <tr><td>Condition</td><td>${condLabel(p.cond)}</td></tr>
+        <tr><td>Department</td><td style="text-transform:capitalize">${esc(p.dept)}</td></tr>
+      </table>
+      <div class="pd-actions">
+        <button class="btn btn-outline btn-full${favOn ? '' : ''}" id="fav-toggle" onclick="toggleFav()">
+          ${favOn ? '♥ Saved' : '♡ Save for later'}
+        </button>
+        ${addBtn}
+      </div>
+      <p class="pd-posh">All purchases are completed on Poshmark.<br>
+        <a href="https://poshmark.com/closet/soutique" target="_blank">Browse the full closet ↗</a>
+      </p>
+    </div>`;
+
+  // Related items
+  const { products } = await API.getProducts({ dept: p.dept, available: '1' });
+  const related = products.filter(r => r.id !== p.id).slice(0, 6);
+  if (related.length) {
+    document.getElementById('related').style.display = 'block';
+    document.getElementById('related-grid').innerHTML = related.map(r => cardHTML(r)).join('');
+  }
+}
+
+function addToCart() {
+  const btn = document.getElementById('add-btn');
+  API.getProduct(id).then(p => {
+    Cart.add(p);
+    toast(`Added: ${p.title}`);
+    if (btn) { btn.textContent = '✓ Added to Cart'; btn.disabled = true; setTimeout(() => { btn.textContent = 'Add to Cart'; btn.disabled = false; }, 2000); }
+  });
+}
+
+function toggleFav() {
+  Cart.toggleFav(Number(id));
+  const btn = document.getElementById('fav-toggle');
+  if (btn) btn.textContent = Cart.isFav(Number(id)) ? '♥ Saved' : '♡ Save for later';
+}
+
+load();
+</script>
+</body>
+</html>

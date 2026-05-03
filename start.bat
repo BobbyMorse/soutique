@@ -1,0 +1,6 @@
+@echo off
+cd /d c:\Users\rober\Desktop\AmyPosh
+echo Stopping any running server...
+for /f "tokens=5" %%a in ('netstat -ano 2^>nul ^| findstr ":3000 "') do taskkill /PID %%a /F >nul 2>&1
+echo Starting S O U T I Q U E...
+npm start

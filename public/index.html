@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S O U T I Q U E — Curated Boutique</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+/* ── Hero ── */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#2a3d5e 100%);color:#fff;padding:5rem 1.5rem 4.5rem;text-align:center}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:.32em;margin-bottom:.7rem}
+.hero p{color:#a8bbce;font-size:.92rem;letter-spacing:.07em;max-width:520px;margin:0 auto}
+.hero-pills{display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.4rem}
+.hpill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#dde8f2;padding:.33rem .95rem;border-radius:20px;font-size:.78rem;letter-spacing:.04em}
+.hpill.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.hero-cta{display:flex;gap:.75rem;justify-content:center;margin-top:2rem;flex-wrap:wrap}
+/* ── Dept tiles ── */
+.dept-section{max-width:1400px;margin:3rem auto 0;padding:0 1.5rem}
+.section-title{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:1.2rem}
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem}
+.dept-tile{background:var(--white);border-radius:12px;padding:1.4rem 1rem;text-align:center;cursor:pointer;border:1.5px solid var(--light);transition:border-color .2s,transform .2s,box-shadow .2s;text-decoration:none;color:var(--dark);display:block}
+.dept-tile:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.dept-tile .icon{font-size:2rem;margin-bottom:.5rem}
+.dept-tile .label{font-size:.85rem;font-weight:500}
+.dept-tile .count{font-size:.75rem;color:var(--mid);margin-top:.2rem}
+/* ── Featured ── */
+.featured{max-width:1400px;margin:3rem auto 0;padding:0 1.5rem}
+.featured-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem}
+/* ── About strip ── */
+.about-strip{background:var(--navy);color:#b8c8e0;text-align:center;padding:2.2rem 1.5rem;margin-top:3rem}
+.about-strip h2{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;margin-bottom:.5rem;letter-spacing:.08em}
+.about-strip p{font-size:.85rem;max-width:560px;margin:0 auto .5rem}
+.about-strip a{color:var(--gold)}
+.stats-row{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
+.stat{text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;color:#fff}
+.stat-lbl{font-size:.75rem;letter-spacing:.08em;margin-top:.1rem}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  Posh Ambassador II &nbsp;·&nbsp; Non-smoking home &nbsp;·&nbsp;
+  <strong>30% OFF</strong> when you buy 2+ items &nbsp;·&nbsp;
+  <a href="https://poshmark.com/closet/soutique" target="_blank">View all 1,004 listings ↗</a>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">S <em>O</em> U T I Q U E</a>
+    <div class="header-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search…" onkeydown="if(event.key==='Enter')window.location='shop.html?q='+this.value">
+    </div>
+    <div class="header-actions">
+      <a href="shop.html?favs=1" class="hbtn" id="fav-btn">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Saved <span class="hbadge" id="fav-badge">0</span>
+      </a>
+      <button class="hbtn" onclick="openCart()">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Cart <span class="hbadge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>S O U T I Q U E</h1>
+  <p>A curated family closet — designer finds, everyday staples, and everything in between</p>
+  <div class="hero-pills">
+    <span class="hpill gold">30% OFF 2+ items</span>
+    <span class="hpill">Non-smoking home</span>
+    <span class="hpill">Offers welcome</span>
+    <span class="hpill">1,004 listings</span>
+  </div>
+  <div class="hero-cta">
+    <a href="shop.html" class="btn btn-gold">Browse All Items</a>
+    <a href="shop.html?dept=sale" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)">🏷 Best Deals</a>
+  </div>
+</div>
+
+<!-- DEPARTMENTS -->
+<div class="dept-section">
+  <h2 class="section-title">Shop by Department</h2>
+  <div class="dept-grid" id="dept-grid">
+    <a href="shop.html?dept=women" class="dept-tile"><div class="icon">👗</div><div class="label">Women</div><div class="count" id="cnt-women">—</div></a>
+    <a href="shop.html?dept=men"   class="dept-tile"><div class="icon">👔</div><div class="label">Men</div><div class="count" id="cnt-men">—</div></a>
+    <a href="shop.html?dept=shoes" class="dept-tile"><div class="icon">👠</div><div class="label">Shoes</div><div class="count" id="cnt-shoes">—</div></a>
+    <a href="shop.html?dept=bags"  class="dept-tile"><div class="icon">👜</div><div class="label">Bags &amp; Accessories</div><div class="count" id="cnt-bags">—</div></a>
+    <a href="shop.html?dept=other" class="dept-tile"><div class="icon">🏠</div><div class="label">Home &amp; Other</div><div class="count" id="cnt-other">—</div></a>
+    <a href="shop.html?dept=sale"  class="dept-tile" style="border-color:var(--gold)"><div class="icon">🏷</div><div class="label">Best Deals</div><div class="count">50%+ off</div></a>
+  </div>
+</div>
+
+<!-- FEATURED -->
+<div class="featured">
+  <h2 class="section-title">Featured Picks</h2>
+  <div class="featured-grid" id="featured-grid">
+    <div style="color:var(--mid);font-size:.85rem">Loading…</div>
+  </div>
+  <div style="text-align:center;margin-top:1.75rem">
+    <a href="shop.html" class="btn btn-dark">View All Items →</a>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="about-strip">
+  <h2>About S O U T I Q U E</h2>
+  <p>Selling our family's clothing — carefully curated pieces from designer labels to everyday favourites. All items are from a non-smoking home. Prices are fair and offers are always welcome!</p>
+  <p><a href="https://poshmark.com/closet/soutique" target="_blank">See the full closet with 1,004 listings on Poshmark ↗</a></p>
+  <div class="stats-row" id="stats-row">
+    <div class="stat"><div class="stat-num" id="stat-total">—</div><div class="stat-lbl">TOTAL LISTINGS</div></div>
+    <div class="stat"><div class="stat-num" id="stat-avail">—</div><div class="stat-lbl">AVAILABLE NOW</div></div>
+    <div class="stat"><div class="stat-num" id="stat-nwt">—</div><div class="stat-lbl">NEW WITH TAGS</div></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>S O U T I Q U E &mdash; Posh Ambassador II &nbsp;·&nbsp;
+  <a href="https://poshmark.com/closet/soutique" target="_blank">Poshmark closet ↗</a></p>
+  <p style="margin-top:.35rem">Non-smoking home · Offers welcome · Bundle for 30% off</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+injectCartDrawer();
+syncBadges();
+
+async function init() {
+  // Stats
+  const stats = await API.getStats();
+  document.getElementById('stat-total').textContent = stats.total;
+  document.getElementById('stat-avail').textContent = stats.available;
+  document.getElementById('stat-nwt').textContent   = stats.nwt;
+
+  // Dept counts
+  const cats = await API.getCategories();
+  const c = cats.counts;
+  const setCount = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = (val||0) + ' items'; };
+  setCount('cnt-women', (c.women||0));
+  setCount('cnt-men',   (c.men||0));
+  setCount('cnt-shoes', (c.shoes||0));
+  setCount('cnt-bags',  (c.bags||0) + (c.acc||0));
+  setCount('cnt-other', (c.other||0));
+
+  // Featured: top picks by savings
+  const { products } = await API.getProducts({ sort: 'savings', available: '1' });
+  const picks = products.slice(0, 8);
+  document.getElementById('featured-grid').innerHTML = picks.map(p => cardHTML(p)).join('');
+}
+init();
+</script>
+</body>
+</html>

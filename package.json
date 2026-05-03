@@ -1,0 +1,13 @@
+{
+  "name": "soutique",
+  "version": "1.0.0",
+  "description": "S O U T I Q U E — clothing boutique",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
